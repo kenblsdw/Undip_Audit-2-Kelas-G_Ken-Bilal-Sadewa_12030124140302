@@ -1,0 +1,295 @@
+================================================================================
+LAPORAN TERPADU AUDIT SIKLUS PENJUALAN & PENAGIHAN (TA 2023)
+DAN SPESIFIKASI DIORAMA 3D ISOMETRIK BERBASIS SKILL.MD (v5.7.0)
+ENTITAS: HILLSBURG HARDWARE CO. (GARY, INDIANA)
+================================================================================
+
+Tanggal Laporan   : 15 November 2026
+Periode Audit     : Tahun Buku Berakhir 31 Desember 2023
+Auditor           : Berger & Anthony, CPAs (Gary, Indiana 46405)
+Indeks KKP        : S-100 / B-4 / C-1 / P-3 (Preparer: MSW, TW, LF | Reviewer: FR, SB, JA)
+Referensi Kasus   : Arens, Elder & Beasley (18th Ed.) Bab 6, 8, 12, 14-16;
+                    SA 240, SA 315, SA 330, SA 450, SA 500, SA 505, SA 700; PSAK 1
+Sumber Rujukan    :
+  1. kkp-alur-kerja-audit-siklus-penjualan-hillsburg-2023.docx
+  2. hillsburg - hardware - audit - siklus - penjualan - 2023
+  3. dokumen-sumber-pendukung-hillsburg-hardware-2023.pdf
+  4. SKILL.md (Diorama v5.7.0), templates__DESIGN.md, dan referensi terkait
+
+--------------------------------------------------------------------------------
+BAGIAN 1: RINGKASAN EKSEKUTIF PERIKATAN & MATERIALITAS
+--------------------------------------------------------------------------------
+Hillsburg Hardware Co. adalah perusahaan terbuka distributor grosir peralatan
+perangkat keras di Gary, Indiana. Seluruh penjualan perusahaan dilakukan secara
+kredit (tidak terdapat penjualan tunai). Dalam mengaudit siklus penjualan dan
+penagihan per 31 Desember 2023 (dengan periode uji sampel interim 1 Januari s.d.
+31 Oktober 2023), KAP Berger & Anthony menerapkan pendekatan verifikasi mundur
+(Backward Audit Trail):
+
+  Laporan Keuangan --> General Ledger --> AR Sub-Ledger --> Jurnal --> Dokumen Sumber
+
+Batas Materialitas & Toleransi Salah Saji:
+- Overall Materiality (EBT / 6% Laba Operasi) : USD 442,000
+- Materialitas Aset Lancar (Schedule A-3)      : USD 1,531,000
+- Performance Materiality (PM) Piutang Usaha   : USD 265,000
+- Performance Materiality (PM) Kas di Bank     : USD 6,000
+- Performance Materiality (PM) Akun Lainnya    :
+  Persediaan ($265,000), Utang Usaha ($90,000), Akrual Pajak/Lain ($72,000),
+  Piutang Lain/Prepaid/Utang Gaji ($60,000), Aset Tetap ($48,000),
+  Wesel/Bunga/Dividen/Modal ($6,000).
+
+Kesimpulan Utama:
+Seluruh uji rekonsiliasi lintas dokumen (CHK-01 s.d. CHK-07) berstatus PASS.
+Namun, ditemukan empat atribut pengendalian yang gagal (UNACCEPTABLE), dua
+defisiensi pengendalian kas dan pisah batas (D1 Penjualan, D1 Kas, dan D2),
+serta dua salah saji terkuantifikasi pada siklus penjualan:
+  1. Schedule C-8 (Cutoff Penjualan INV-9480 / BL-9502) : Overstated USD 60,000
+  2. Schedule B-4 (Cadangan Kerugian Piutang)           : Understated USD 94,789
+
+Karena salah saji individual maupun dampak agregat bersih seluruh siklus pada
+Schedule A-3 (-$185,000 terhadap Aset Lancar dan -$75,000 terhadap EBT) berada
+di bawah batas materialitas ($1,531,000 dan $442,000), auditor memutuskan untuk
+melewatkan penyesuaian pembukuan (Passed Adjustment). Meskipun demikian, karena
+Hillsburg Hardware Co. merupakan perusahaan terbuka yang tunduk pada audit
+pengendalian internal (ICFR), defisiensi pada Atribut 2, 4, 5, dan 8 wajib
+dikomunikasikan kepada manajemen dan Komite Audit.
+
+--------------------------------------------------------------------------------
+BAGIAN 2: HASIL VERIFIKASI MUNDUR 5 TAHAP (BACKWARD AUDIT TRAIL)
+--------------------------------------------------------------------------------
+
+2.1 TAHAP 1: LAPORAN KEUANGAN & WORKING TRIAL BALANCE (PER 31 DESEMBER 2023)
+----------------------------------------------------------------------------
+A. Ringkasan Laporan Laba Rugi (dalam USD):
+   - Penjualan Bruto (GL-4010)          : Unadjusted $144,327,789 | AJE Dr $60,000 | Adjusted $144,267,789
+   - Retur & Potongan (GL-4020)         : $1,241,663 (0.87% Net Sales; 2022: $1,195,000 / 0.91%)
+   - Penjualan Neto                     : Unadjusted $143,086,126 | Adjusted $143,026,126
+   - Beban Pokok Penjualan (COGS)       : $103,240,768
+   - Laba Kotor (Gross Profit)          : Unadjusted $39,845,358 (27.85%) | Adjusted $39,785,358 (27.82%)
+   - Beban Penjualan                    : $14,809,751
+   - Beban Piutang Tak Tertagih (6510)  : Unadjusted $3,323,084 | AJE Dr $94,789 | Adjusted $3,417,873
+   - Beban Administrasi Lainnya         : $14,341,770
+   - Total Beban Penjualan & Admin      : Unadjusted $32,474,605 | Adjusted $32,569,394
+   - Laba Operasi (EBIT)                : Unadjusted $7,370,753  | Adjusted $7,215,964
+   - Gain on Sale of Assets             : $719,740
+   - Beban Bunga                        : $2,408,642
+   - Laba Sebelum Pajak (EBT)           : Unadjusted $5,681,851  | Adjusted $5,527,062
+   - Beban Pajak Penghasilan            : $1,746,600
+   - LABA BERSIH (NET INCOME)           : Unadjusted $3,935,251  | Adjusted $3,780,462
+
+B. Ringkasan Laporan Posisi Keuangan / Neraca (dalam USD):
+   - Kas di Bank (GL-1010)              : $827,568
+   - Piutang Usaha Bruto (GL-1110)      : Unadjusted $20,196,800 | AJE Cr $60,000 | Adjusted $20,136,800
+   - Cadangan Kerugian Piutang (1115)   : Unadjusted ($1,240,000) | AJE Cr $94,789 | Adjusted ($1,334,789)
+   - Piutang Usaha Neto                 : Unadjusted $18,956,800 | Adjusted $18,802,011
+   - Piutang Lain, Persediaan, Prepaid  : $945,020 + $29,864,621 + $431,558
+   - Total Aset Lancar                  : Unadjusted $51,025,567 | Adjusted $50,870,778
+   - Aset Tetap Neto (PPE)              : $10,341,062 (Bruto $42,261,188; Akum. Penyusutan ($31,920,126))
+   - TOTAL ASET                         : Unadjusted $61,366,629 | Adjusted $61,211,840
+   - Total Liabilitas                   : $38,902,303 (Jangka Pendek $14,044,063; Jk Panjang $24,120,000; Deferred Tax $738,240)
+   - Total Ekuitas                      : Unadjusted $22,464,326 | Adjusted $22,309,537
+   - Balance Sheet Check (Aset - L&E)   : $0 (CHK-01 & CHK-02 PASS)
+
+2.2 TAHAP 2: BUKU BESAR (GENERAL LEDGER)
+----------------------------------------
+Rekonsiliasi akun kontrol periode 1 Jan - 31 Des 2023:
+- GL-1110 (Trade A/R):
+  Saldo Awal $17,521,000 + Penjualan Kredit $144,327,789 - Retur $1,241,663
+  - Penerimaan Kas $137,016,242 - Penghapusan Piutang $3,394,084 = $20,196,800.
+- GL-1115 (Allowance for Uncollectible Accounts):
+  Saldo Awal $1,311,000 - Realisasi Write-Off $3,394,084 + Penyisihan Beban
+  $3,323,084 = $1,240,000.
+- GL-4010 (Sales):
+  Penjualan Interim Jan-Okt (#3689-#9452, 5,764 faktur) $118,420,000 + Penjualan
+  Nov-Des $25,907,789 = $144,327,789.
+- GL-1010 (Cash in Bank):
+  Saldo Awal $785,400 + Penerimaan Siklus S $137,016,242 - Pengeluaran Siklus
+  A, P, C $136,974,074 = $827,568.
+
+2.3 TAHAP 3: AR SUB-LEDGER (258 PELANGGAN), SCHEDULE B-4 & KONFIRMASI (SA 505)
+------------------------------------------------------------------------------
+Total Aged Trial Balance (258 akun pelanggan) cocok 100% dengan GL-1110 sebesar
+$20,196,800 (CHK-03 PASS). Rincian umur piutang dan estimasi Schedule B-4:
+  - 0-30 Hari   : $14,217,156 x  3.0% = $426,515
+  - 31-60 Hari  :  $2,869,366 x  6.0% = $172,162
+  - 61-90 Hari  :  $1,408,642 x 15.0% = $211,296
+  - 91-120 Hari :  $1,038,926 x 25.0% = $259,732 (termasuk Brown & Phillips $60,000)
+  - > 120 Hari  :    $662,710 x 40.0% = $265,084 (termasuk Christopher Plumbing $15,789)
+  Total Cadangan Wajib (Schedule B-4) : $1,334,789
+  Cadangan Tercatat Klien             : $1,240,000
+  Selisih Understated                 : $94,789 (< PM $265,000; dicatat ~$95k di A-3)
+
+Hasil Konfirmasi Positif (seluruh 37 akun >$100k + sampel statistik):
+  - 01100 Atwater Brothers ($210,389) : [X] COCOK (DOC-05 / Schedule C-1)
+  - 01011 Adams Supply ($146,589)     : Positif >$100k - Cocok
+  - 09742 Underhill Parts ($179,263)  : Positif >$100k - Cocok
+  - 09810 UW Co. ($102,211)           : Positif >$100k - Cocok (sebagian 61-90 hari)
+  - 01044 Argonaut, Inc. ($30,842)    : Sampel Statistik - Cocok
+  - 09733 Travelers Equip. ($59,576)  : Sampel Statistik - Cocok (INV-9481 valid)
+  - 09907 Zephyr Plastics ($286,300)  : SELISIH KONFIRMASI $60,000 (Cutoff C-8)
+  - 01191 Beekman Bearings ($83,526)  : SELISIH POSTING #4058 ($2,500)
+  - 01270 Brown & Phillips ($60,000)  : Menunggak 91-120 hari; terkait #6157 ($7,900)
+
+2.4 TAHAP 4: JURNAL, TIE-IN CHECKS & ATTRIBUTES SAMPLING (ARO 5%)
+-----------------------------------------------------------------
+A. Automated Cross-Document Tie-In Checks:
+   CHK-01 (BS Unadjusted) : $61,366,629 vs $61,366,629 -> PASS
+   CHK-02 (BS Adjusted)   : $61,211,840 vs $61,211,840 -> PASS
+   CHK-03 (GL-1110 vs SL) : $20,196,800 vs $20,196,800 -> PASS
+   CHK-04 (SL vs Sched B4): $20,196,800 vs $20,196,800 -> PASS
+   CHK-05 (GL-4010 vs SJ) : $144,327,789 vs $144,327,789 -> PASS
+   CHK-06 (GL-4020 vs SRJ): $1,241,663 vs $1,241,663 -> PASS
+   CHK-07 (GL-1110 vs CRJ): $137,016,242 vs $137,016,242 -> PASS
+
+B. Attributes Sampling Data Sheet (Populasi 5,764 Faktur: #3689-#9452):
+   [ACCEPTABLE]
+   - Attr 1 (Eksistensi nomor faktur di SJ, n=75)        : Exc 0 | SER 0.0% | CUER 4.0% <= TER 4.0%
+   - Attr 3 (Data Sales Invoice sesuai SJ, n=100)         : Exc 0 | SER 0.0% | CUER 3.0% <= TER 5.0%
+   - Attr 6 (Qty Sales Order sesuai Invoice, n=70)        : Exc 1 (#4955: 106/112 unit) | SER 1.4%/1.5% | CUER 6.6% <= TER 7.0%
+   - Attr 7 (Qty Customer Order sesuai Invoice, n=50)     : Exc 0 | SER 0.0% | CUER 5.9% <= TER 9.0%
+   - Attr 9 (Kelengkapan file bukti pendukung, n=65)      : Exc 0 | SER 0.0% | CUER 4.6% <= TER 7.0%
+
+   [UNACCEPTABLE — CUER MELAMPAUI TER]
+   - Attr 2 (Data A/R Database sesuai SJ, n=100)          : Exc 2 (#4058 $2.5k, #6157 $7.9k) | SER 2.0% | CUER 6.2% > TER 5.0%
+   - Attr 4 (Bukti verifikasi harga/perkalian, n=100)     : Exc 10 (6 tanpa paraf, 2 salah harga <$200) | SER 10.0% | CUER 16.4% > TER 5.0%
+   - Attr 5 (Qty & data BL sesuai faktur & SJ, n=100)     : Exc 4 (#3787, #4222, #4635, #6635) | SER 4.0% | CUER 9.0% > TER 5.0%
+   - Attr 8 (Persetujuan kredit pelanggan, n=50)          : Exc 10 (4 pelanggan baru; kesibukan Pres.) | SER 20.0% | CUER 31.6% > TER 9.0%
+
+Dampak pada Evidence-Planning Worksheet: Control Risk Penjualan untuk Accuracy
+dan Realizable Value dinaikkan dari Low menjadi High; tingkat bukti TDB untuk
+Accuracy (Konfirmasi), Cutoff, dan Realizable Value (B-4) ditetapkan Tinggi.
+
+2.5 TAHAP 5: INSPEKSI DOKUMEN SUMBER & PENDUKUNG (DOC-01 s.d. DOC-05)
+---------------------------------------------------------------------
+1. DOC-01 — Customer Order (PO-BB-2023-4058) & Sales Order (SO-2023-4058):
+   - Pelanggan: 01191 Beekman Bearings | Tgl: 20 Maret 2023 | Order Clerk: Pam Dilley
+   - Item: 25 Box Industrial Precision Bearing Set 2-Inch (HW-BRG-104 @ $68 = $1,700)
+     + 10 Case Heavy-Duty Hardware Assembly Lubricant (HW-LUB-208 @ $80 = $800) = $2,500.00.
+   - Temuan: Kolom persetujuan kredit Presiden Rick Chulick KOSONG (Attr 8) dan
+     faktur #4058 salah di-posting ke akun pelanggan lain (Attr 2).
+
+2. DOC-02A/B — Sales Invoice (INV-9480) & Bill of Lading (BL-9502):
+   - Pelanggan: 09907 Zephyr Plastics | Tgl Faktur: 30 Des 2023 | Tgl Kirim Aktual: 3 Jan 2024 (Harry Morton)
+   - Item: 400 Pack Commercial Steel Fastener Grade 8 (@ $95 = $38,000)
+     + 220 Unit Heavy-Duty Mounting Bracket & Anchor Assembly (@ $100 = $22,000) = $60,000.00.
+   - Temuan: Tidak ada paraf verifikasi internal Pam Dilley (Attr 4 & D2), barang
+     baru dikirim tahun 2024 sehingga Penjualan & A/R 2023 overstated $60,000 (Schedule C-8).
+
+3. DOC-03 — Prelisting of Cash Receipts (PL-2023-1227) & Deposit Slip:
+   - Lokasi: Resepsionis | Tgl Terima Cek: 27 Des 2023 | Cap Restrictive Endorsement aktif (C3/C12).
+   - Sampel: CR-1103 Beekman Bearings CHK-77105 ($45,000) diterima 27 Des, disetor
+     29 Des 2023 (tertunda 2 hari - uji lapping); CR-1104 Zephyr Plastics EFT-44019
+     ($180,000) cocok di tanggal 29 Des 2023. Total sampel prelisting: $225,000.
+   - Temuan: Defisiensi D1 Kas (prelisting tidak dipakai memverifikasi Cash Receipts Journal).
+
+4. DOC-04 — Credit Memo (CM-2023-088) & Write-Off Authorization (WO-2023-019):
+   - CM-2023-088 (27/12/2023): 01011 Adams Supply $41,663.00 -> VALID (didukung
+     Receiving Report Retur #RR-441 dan disetujui Controller Erma Swanson).
+   - WO-2023-019 (30/11/2023): Pelanggan Pailit Eks-Midwest $394,084.00 -> VALID
+     (diinisiasi Controller Erma Swanson, disetujui Presiden Rick Chulick, ada surat pailit).
+
+5. DOC-05 — Positive Confirmation of Accounts Receivable (Schedule C-1):
+   - Pelanggan: Atwater Brothers (19 South Main Street, Middleton, OH 36947), tgl 5 Jan 2024.
+   - Saldo per 31/12/2023: $210,389.00 -> Dijawab [X] COCOK.
+
+2.6 REKOMENDASI PENGENDALIAN INTERNAL (COSO) & RINGKASAN SCHEDULE A-3
+---------------------------------------------------------------------
+Schedule A-3 (disiapkan LF 15/3/2024, disetujui JA 15/3/2024):
+- B-4 Cadangan piutang understated (aktual $94,789) : Jumlah $95,000 | CA +$95,000 | EBT +$95,000
+- C-8 Cutoff Penjualan / Piutang Usaha              : Jumlah $60,000 | CA ($60,000) | EBT ($60,000)
+- D-2, H-7/2, V-10 Temuan siklus lain               : Jumlah $495,000 | CA ($220,000) | EBT ($110,000)
+- TOTAL AGREGAT NETO vs Materialitas                : CA ($185,000) vs $1,531,000 | EBT ($75,000) vs $442,000
+
+Rekomendasi COSO untuk Manajemen Hillsburg:
+1. Pencocokan otomatis sistem ERP atas urutan nomor faktur dan tanggal Bill of
+   Lading sebelum posting ke Sales Journal & A/R Database (mengatasi D1 Penjualan, D2, C-8).
+2. Delegasi otorisasi batas kredit otomatis berbasis sistem kepada Manajer Kredit
+   agar pesanan baru tidak tertahan atau lolos tanpa otorisasi Presiden (mengatasi Atribut 8).
+3. Rekonsiliasi harian independen antara Prelisting Kas resepsionis, Slip Setoran Bank,
+   dan Cash Receipts Journal untuk memitigasi risiko skimming dan lapping (mengatasi D1 Kas).
+
+--------------------------------------------------------------------------------
+BAGIAN 3: SPESIFIKASI DIORAMA 3D ISOMETRIK BERDASARKAN SKILL.MD (v5.7.0)
+--------------------------------------------------------------------------------
+
+3.1 KEPUTUSAN INTAKE, PROFIL & RENDER PRESET
+--------------------------------------------
+- Render Preset (Gate 1)     : stroked-toon (Stroked Toon / Illustrated Miniature)
+  * Menggunakan Three.js MeshToonMaterial dengan gradient ramp 4-step
+    [68, 122, 184, 246] (RedFormat, NearestFilter), OutlineEffect berwarna
+    warm charcoal (ketebalan 0.0024-0.0038), antialias aktif, DPR <= 2, dan
+    sRGB output (NoToneMapping). PixelPost/Bayer dither/Sobel dimatikan.
+  * Material non-outline: bayangan kontak, kaca transparan, label/papan teks
+    diegetik, serta panah alur motion graphics.
+- Model Sourcing (Gate 2)    : hybrid / authored-procedural (dibangun dengan
+  geometri Three.js terkalibrasi + sumber konvensi lokal untuk menjamin
+  kelengkapan detail artefak kasus Hillsburg).
+- Profil & UI Mode           : educational (uiMode: educational) untuk
+  penelusuran 5 tahap Backward Audit Trail dan inspeksi interaktif 6 kelompok
+  artefak kasus, dengan tata letak V8 (latar #f7f7f5, kartu putih kanan 360 px
+  di desktop / bottom dock <=880 px di ponsel, tab Explore & How it works,
+  serta kontrol orbit bebas + tombol Reset).
+
+3.2 KAMERA ISOMETRIK, SLAB & KONVENSI CUTAWAY
+---------------------------------------------
+- Dimensi Slab               : 24 x 16 x 0.42 m (skala kompleks kantor + dok pengiriman).
+- Kamera Stroked Toon        : Azimuth 38 deg, Elevation 27.5 deg, FOV 26,
+  fitted menggunakan biseksi 48 iterasi (fillX 0.86, fillY 0.88, subjectScale 1.0).
+- Orbit & Reset              : OrbitControls wajib aktif untuk inspeksi bebas 360
+  derajat (tanpa auto-spin, tanpa pan), dengan tombol Reset (R) ke pose hero.
+- Interior Cutaway & Clip    : Dinding sisi kamera (+Z) dihilangkan agar ruang
+  kantor (-Z) dan dok pengiriman (+Z) terbaca jelas; 4 world-space clip planes
+  dipasang di tepi slab untuk memotong truk BL-9502 saat keluar/masuk frame.
+
+3.3 PEMETAAN SPASIAL, PEMERAN & LINIMASA DETERMINISTIK (46.0 DETIK @ 40 HZ)
+---------------------------------------------------------------------------
+A. Enam Stasiun Artefak Terinspeksi (dengan kode warna workbook Hillsburg):
+   1. STAGE_1_2_FS_GL : Menara Laporan Keuangan & General Ledger (#E2EFDA / #DCE6F1)
+   2. STAGE_3_B4_C1   : Stasiun AR Sub-Ledger 258 Akun, Schedule B-4 (-$94,789)
+                        & Kotak Konfirmasi Positif C-1 Atwater Brothers ($210,389)
+   3. DOC_01_CREDIT   : Meja Order/Kredit Pam Dilley & Rick Chulick (SO-4058, #FCE4D6)
+   4. DOC_02_CUTOFF   : Dok Pengiriman + Gerbang Cutoff 31/12/2023 | 01/01/2024
+                        dan Truk Zephyr Plastics BL-9502 ($60,000, #FCE4D6)
+   5. DOC_03_CASH     : Meja Resepsionis & Brankas Bank (PL-1227 / CHK-77105, #FCE4D6)
+   6. DOC_04_RET_WO   : Gudang Retur #RR-441 (CM-088) & Berkas Pailit (WO-019, #E2EFDA)
+
+B. Pemeran Rig 1.69 m (Joint Filler & Rotasi Lutut +X ke Belakang):
+   Pam Dilley (Order/Billing), Rick Chulick (President), Harry Morton (Shipping),
+   Virgil Gillings (Data Processing), Resepsionis (Penerimaan Cek), Erma Swanson
+   (Controller), serta Avatar Auditor Berger & Anthony, CPAs.
+
+C. Linimasa Deterministik f(t) untuk freeze(t) & QA:
+   - t =  0.0 s : Siklus akuntansi maju berjalan normal di kantor dan dok.
+   - t =  9.0 s : Tim auditor memulai Backward Audit Trail (Tahap 1 -> 2 -> 3 -> 4).
+   - t = 19.0 s : Anomali Atribut 8 (SO-4058 tanpa tanda tangan), salah posting
+                  Atribut 2, serta truk BL-9502 melintasi gerbang Cutoff C-8 ($60k).
+   - t = 30.0 s : Jeda setor kas 2 hari (D1 Kas CHK-77105), konfirmasi C-1 cocok,
+                  serta validasi CM-088 & WO-019.
+   - t = 39.0-46.0 s : Evaluasi Schedule A-3 vs Materialitas, rekomendasi COSO,
+                       dan transisi mulus (loop seam).
+
+3.4 KONTROL INTERAKTIF, FISIKA GAME (CANNON-ES) & INSPEKSI HOLOGRAFIK
+---------------------------------------------------------------------
+- Fisika Benda Tegar (cannon-es):
+  * Lantai slab, dinding belakang (-Z), dan keenam meja stasiun memiliki collider
+    statis; 6 peti bukti transaksi memiliki tubuh dinamis bermassa 2.2 kg.
+  * Avatar Auditor Berger & Anthony dikendalikan pemain secara real-time:
+    - W/A/S/D atau Panah : Berjalan di atas slab (+ Shift untuk lari cepat)
+    - Space              : Melompat dan menghentakkan stempel audit
+    - E / Tabrak / Klik  : Memverifikasi peti bukti (vouching/tracing), memicu
+                           skor temuan terverifikasi (0/6 s.d. 6/6)
+    - R                  : Mengembalikan kamera ke pose hero isometrik
+- Inspeksi Holografik (createInspection):
+  * Bagian terpilih mendapat sorotan hangat + EdgesGeometry(geometry, 32)
+    berwarna emas (0xffc35c, opacity 0.55, depthTest: true, depthWrite: false,
+    raycast nonaktif), sementara konteks non-terpilih diredupkan dan dipulihkan
+    identitas material aslinya secara persis saat seleksi dibersihkan.
+- Gerbang Verifikasi QA (SKILL.md):
+  * Eksposur handle window.__diorama = { THREE, scene, camera, renderer, freeze(t) }
+    untuk memastikan pengujian frame beku (?t=...), uji tabrakan non-penetrasi,
+    uji restorasi material, uji nol console error pada viewport desktop (1280x800),
+    tablet (1388x950), dan ponsel (390x844), serta build offline mandiri (file://).
+
+================================================================================
+AKHIR LAPORAN
+================================================================================

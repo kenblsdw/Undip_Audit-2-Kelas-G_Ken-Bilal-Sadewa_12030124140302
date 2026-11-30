@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fig 01 — Backward Audit Verification Rig (Hillsburg Hardware Co. · Bab 16)</title>
+  <style>
+    :root {
+      --bg-outer: #090b0f;
+      --bg-card: #0e1117;
+      --bg-panel: #131822;
+      --bg-inset: #0a0d12;
+      --border: #232a38;
+      --border-strong: #323c50;
+      --text-primary: #e6ebf5;
+      --text-muted: #8b95ab;
+      --text-dim: #5d667a;
+      --lit-accent: #ffffff;
+      --lit-glow: rgba(255, 255, 255, 0.18);
+      --tone-top: #384358;
+      --tone-left: #273042;
+      --tone-right: #19202d;
+      --tone-dark-top: #1d2330;
+      --tone-dark-left: #141923;
+      --tone-dark-right: #0d1118;
+      --tone-subject-top: #52617d;
+      --tone-subject-left: #3b475e;
+      --tone-subject-right: #273042;
+      --edge-hi: rgba(255, 255, 255, 0.22);
+      --edge-lo: rgba(0, 0, 0, 0.55);
+      --warn: #e09145;
+      --ok: #58b88a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body.light {
+      --bg-outer: #eceef2;
+      --bg-card: #f8f9fb;
+      --bg-panel: #ffffff;
+      --bg-inset: #eff2f6;
+      --border: #d5dbe5;
+      --border-strong: #b4becf;
+      --text-primary: #11151d;
+      --text-muted: #4b5568;
+      --text-dim: #7b8599;
+      --lit-accent: #090b10;
+      --lit-glow: rgba(9, 11, 16, 0.14);
+      --tone-top: #dfe5ef;
+      --tone-left: #c7d0df;
+      --tone-right: #adb8cb;
+      --tone-dark-top: #cdd5e3;
+      --tone-dark-left: #b3bdd0;
+      --tone-dark-right: #97a3b9;
+      --tone-subject-top: #eef2f8;
+      --tone-subject-left: #d1dae8;
+      --tone-subject-right: #b4c0d4;
+      --edge-hi: rgba(255, 255, 255, 0.75);
+      --edge-lo: rgba(15, 23, 42, 0.28);
+      --warn: #c05600;
+      --ok: #137a4b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* Standard Engineering Plate Card Frame */
+    .plate {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Technical Corner Fiducials */
+    .fiducial {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--border-strong);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .fiducial.tl { top: 8px; left: 8px; border-top: 1.5px solid; border-left: 1.5px solid; }
+    .fiducial.tr { top: 8px; right: 8px; border-top: 1.5px solid; border-right: 1.5px solid; }
+    .fiducial.bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+    .fiducial.br { bottom: 8px; right: 8px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+    /* Header Section */
+    .plate-header {
+      padding: 22px 26px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0) 100%);
+    }
+
+    .title-block {
+      max-width: 680px;
+    }
+
+    .plate-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      display: inline-block;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .status-dot.warn {
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(19px, 2.3vw, 24px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Controls Toolbar */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      border-color: var(--lit-accent);
+      box-shadow: 0 0 0 2px var(--lit-glow);
+    }
+
+    .btn.active {
+      background: var(--lit-accent);
+      color: var(--bg-card);
+      border-color: var(--lit-accent);
+    }
+
+    .scenario-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .scenario-btn {
+      appearance: none;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .scenario-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .scenario-btn.active {
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .ind-pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .ind-pip.ok { background: var(--ok); }
+    .ind-pip.warn { background: var(--warn); }
+
+    /* Benchmark Strip (Hillsburg Materiality Parameters) */
+    .bench-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-inset);
+    }
+
+    .bench-cell {
+      padding: 11px 18px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .bench-cell:last-child {
+      border-right: none;
+    }
+
+    .bench-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+
+    .bench-val {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .bench-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Main Workspace Split Grid */
+    .rig-workspace {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      min-height: 620px;
+    }
+
+    /* Left Canvas Viewport */
+    .canvas-pane {
+      position: relative;
+      border-right: 1px solid var(--border);
+      background-color: var(--bg-inset);
+      background-image:
+        radial-gradient(circle at 50% 42%, var(--lit-glow) 0%, transparent 65%),
+        linear-gradient(to right, var(--border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      background-position: center center, -1px -1px, -1px -1px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .canvas-hud-top {
+      position: relative;
+      z-index: 3;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .svg-stage {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+    }
+
+    svg#rigSvg {
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+      display: block;
+      user-select: none;
+    }
+
+    /* Isometric SVG Interactive Styling */
+    .iso-module {
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+    }
+
+    .iso-module:hover {
+      transform: translateY(-5px);
+    }
+
+    .iso-module.selected {
+      transform: translateY(-8px);
+    }
+
+    .iso-module .face-top {
+      fill: var(--tone-top);
+      stroke: var(--edge-hi);
+      stroke-width: 1;
+      transition: fill 0.25s ease, stroke 0.25s ease;
+    }
+
+    .iso-module .face-left {
+      fill: var(--tone-left);
+      stroke: var(--edge-lo);
+      stroke-width: 1;
+      transition: fill 0.25s ease;
+    }
+
+    .iso-module .face-right {
+      fill: var(--tone-right);
+      stroke: var(--edge-lo);
+      stroke-width: 1;
+      transition: fill 0.25s ease;
+    }
+
+    .iso-module.selected .face-top,
+    .iso-module:hover .face-top {
+      fill: var(--tone-subject-top);
+      stroke: var(--lit-accent);
+      stroke-width: 1.5;
+    }
+
+    .iso-module.selected .face-left,
+    .iso-module:hover .face-left {
+      fill: var(--tone-subject-left);
+    }
+
+    .iso-module.selected .face-right,
+    .iso-module:hover .face-right {
+      fill: var(--tone-subject-right);
+    }
+
+    .iso-module.is-warn .face-top {
+      stroke: var(--warn);
+      stroke-width: 1.6;
+    }
+
+    .conduit-base {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .conduit-signal {
+      fill: none;
+      stroke: var(--ok);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 8 10;
+      animation: flowBackward 1.4s linear infinite;
+      transition: stroke 0.25s ease;
+    }
+
+    .conduit-signal.warn {
+      stroke: var(--warn);
+      animation-duration: 0.85s;
+    }
+
+    @keyframes flowBackward {
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+
+    @keyframes pulseRing {
+      0% { opacity: 0.85; transform: scale(0.95); }
+      70% { opacity: 0; transform: scale(1.45); }
+      100% { opacity: 0; transform: scale(1.45); }
+    }
+
+    .led-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2s ease-out infinite;
+    }
+
+    /* Bottom Vouching Trace Bar inside Canvas */
+    .trace-bar {
+      position: relative;
+      z-index: 3;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .trace-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .trace-node {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+
+    .trace-node:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .trace-node.active {
+      border-color: var(--lit-accent);
+      color: var(--text-primary);
+      background: var(--bg-inset);
+      box-shadow: 0 0 0 1px var(--lit-accent);
+    }
+
+    /* Right Telemetry & Inspector Pane */
+    .inspector-pane {
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .inspector-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mod-header-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 15px 16px;
+    }
+
+    .mod-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mod-code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid;
+    }
+
+    .status-badge.ok {
+      color: var(--ok);
+      border-color: var(--ok);
+      background: rgba(88, 184, 138, 0.08);
+    }
+
+    .status-badge.warn {
+      color: var(--warn);
+      border-color: var(--warn);
+      background: rgba(224, 145, 69, 0.1);
+    }
+
+    .mod-title {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .mod-desc {
+      margin: 0;
+      font-size: 12.8px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Assertion Pills */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-dim);
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    .assertion-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .assertion-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    /* Telemetry Grid (Workpaper & Substantive Procedure) */
+    .telemetry-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tele-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 7px;
+      font-size: 12.5px;
+    }
+    .tele-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tele-key {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .tele-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .procedure-text {
+      margin: 0;
+      font-size: 12.8px;
+      color: var(--text-primary);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--lit-accent);
+      border-radius: 6px;
+      padding: 10px 12px;
+      line-height: 1.55;
+    }
+
+    /* Diagnostic Alert Box */
+    .diag-box {
+      border-radius: 8px;
+      padding: 12px 14px;
+      border: 1px solid var(--ok);
+      background: rgba(88, 184, 138, 0.06);
+      transition: all 0.25s ease;
+    }
+
+    .diag-box.warn {
+      border-color: var(--warn);
+      background: rgba(224, 145, 69, 0.09);
+    }
+
+    .diag-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--ok);
+    }
+
+    .diag-box.warn .diag-head {
+      color: var(--warn);
+    }
+
+    .diag-body {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    /* Materiality Gauge */
+    .mat-meter {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mat-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .mat-track {
+      height: 7px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mat-fill {
+      height: 100%;
+      background: var(--ok);
+      border-radius: 99px;
+      transition: width 0.35s ease, background 0.25s ease;
+    }
+
+    .mat-fill.warn {
+      background: var(--warn);
+    }
+
+    /* Component Index Footer inside Inspector */
+    .index-section {
+      border-top: 1px solid var(--border);
+      padding: 15px 22px 20px;
+      background: var(--bg-inset);
+    }
+
+    .index-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .index-item {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.16s ease;
+      color: var(--text-primary);
+    }
+
+    .index-item:hover {
+      border-color: var(--border-strong);
+      transform: translateX(2px);
+    }
+
+    .index-item.active {
+      border-color: var(--lit-accent);
+      box-shadow: 0 0 0 1px var(--lit-accent);
+    }
+
+    .idx-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .idx-code {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .idx-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .idx-wp {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    /* Plate Footer */
+    .plate-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      background: var(--bg-card);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .rig-workspace {
+        grid-template-columns: 1fr;
+      }
+      .canvas-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .controls-stack {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 12px 10px 32px;
+      }
+      .plate-header {
+        padding: 16px;
+      }
+      .bench-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .bench-cell:nth-child(2) {
+        border-right: none;
+      }
+      .bench-cell:nth-child(1),
+      .bench-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+      .trace-steps {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .inspector-body,
+      .index-section {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="plate" aria-label="Backward Audit Verification Rig">
+      <!-- Corner Fiducials -->
+      <span class="fiducial tl"></span>
+      <span class="fiducial tr"></span>
+      <span class="fiducial bl"></span>
+      <span class="fiducial br"></span>
+
+      <!-- Header Plate -->
+      <header class="plate-header">
+        <div class="title-block">
+          <div class="plate-kicker">
+            <span id="globalStatusDot" class="status-dot"></span>
+            <span>PLATE 16-A · AUDITING II</span>
+            <span>·</span>
+            <span id="scenarioHeaderTag">MODE: WAJAR (UNMODIFIED)</span>
+          </div>
+          <h1>Fig 01 — Backward Audit Verification Rig (Hillsburg Hardware Co. · Bab 16)</h1>
+          <p class="subtitle">
+            Anatomi interaktif verifikasi mundur (<em>Backward Audit Tracing / Vouching</em>) untuk pengujian saldo piutang usaha: menelusuri angka dari Laporan Keuangan &amp; Neraca Saldo kembali menuju jurnal penjualan hingga ke dokumen sumber transaksi.
+          </p>
+        </div>
+
+        <div class="controls-stack">
+          <div class="control-row">
+            <button type="button" class="btn" id="btnTheme" title="Ubah Tema Tampilan">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"></circle>
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+              </svg>
+              <span id="themeLabel">Mode Terang</span>
+            </button>
+
+            <button type="button" class="btn" id="btnAutoScan" title="Jalankan Pemindaian Otomatis Berurutan">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span id="scanLabel">Auto-Scan Rig</span>
+            </button>
+          </div>
+
+          <div class="scenario-group" role="group" aria-label="Simulasi Skenario Audit">
+            <button type="button" class="scenario-btn active" data-scenario="normal">
+              <span class="ind-pip ok"></span>
+              <span>Normal / Wajar</span>
+            </button>
+            <button type="button" class="scenario-btn" data-scenario="cutoff">
+              <span class="ind-pip warn"></span>
+              <span>Anomali Cutoff Akhir Tahun</span>
+            </button>
+            <button type="button" class="scenario-btn" data-scenario="allowance">
+              <span class="ind-pip warn"></span>
+              <span>Kekurangan Penyisihan Piutang</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Hillsburg Hardware Co. Benchmark Strip -->
+      <section class="bench-strip" aria-label="Parameter Materialitas Hillsburg Hardware Co.">
+        <div class="bench-cell">
+          <span class="bench-label">Saldo Piutang (31 Des)</span>
+          <span class="bench-val">$20.197.000</span>
+          <span class="bench-sub">Schedule A-1 · Gross AR</span>
+        </div>
+        <div class="bench-cell">
+          <span class="bench-label">Performance Materiality</span>
+          <span class="bench-val">$265.000</span>
+          <span class="bench-sub">Ambang Evaluasi Salah Saji</span>
+        </div>
+        <div class="bench-cell">
+          <span class="bench-label">Tolerable Misstatement</span>
+          <span class="bench-val">$442.000</span>
+          <span class="bench-sub">Batas Kesalahan Piutang Usaha</span>
+        </div>
+        <div class="bench-cell">
+          <span class="bench-label">Arah Pengujian Rig</span>
+          <span class="bench-val">LK &rarr; DOKUMEN</span>
+          <span class="bench-sub">Vouching &amp; Existence Verification</span>
+        </div>
+      </section>
+
+      <!-- Main Interactive Rig Workspace -->
+      <div class="rig-workspace">
+        <!-- Isometric SVG Schematic Viewport -->
+        <div class="canvas-pane">
+          <div class="canvas-hud-top">
+            <div class="hud-tag">
+              <span>PROYEKSI: ISOMETRIK 30&deg;</span>
+              <span>|</span>
+              <span>KLIK MODUL UNTUK INSPEKSI</span>
+            </div>
+            <div class="hud-tag" id="hudActiveModule">
+              <span>FOKUS: MOD-01 · SCHEDULE A-1</span>
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="rigSvg" viewBox="0 0 760 510" role="img" aria-label="Diagram Isometrik Backward Audit Verification Rig">
+              <defs>
+                <!-- Subtle drop shadow for isometric blocks -->
+                <filter id="isoShadow" x="-15%" y="-15%" width="130%" height="140%">
+                  <feDropShadow dx="0" dy="10" stdDeviation="6" flood-color="#000000" flood-opacity="0.38" />
+                </filter>
+
+                <!-- Arrowhead marker for backward verification flow -->
+                <marker id="arrowOk" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--ok)" />
+                </marker>
+                <marker id="arrowWarn" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--warn)" />
+                </marker>
+              </defs>
+
+              <!-- Base Isometric Chassis Platform -->
+              <g id="chassisLayer"></g>
+
+              <!-- Isometric Signal Conduits (Backward Flow: MOD-01 -> MOD-02 -> MOD-03 -> MOD-04 -> MOD-05) -->
+              <g id="conduitLayer"></g>
+
+              <!-- 5 Interactive Isometric 3D Modules -->
+              <g id="modulesLayer"></g>
+
+              <!-- Floating Callout Annotations -->
+              <g id="labelsLayer"></g>
+            </svg>
+          </div>
+
+          <!-- Bottom Vouching Flow Strip -->
+          <div class="trace-bar">
+            <div class="trace-header">
+              <span>ALUR VERIFIKASI MUNDUR (BACKWARD AUDIT TRAIL)</span>
+              <span id="traceDirectionHint">Laporan Keuangan &rarr; Buku Besar &rarr; Dokumen Sumber</span>
+            </div>
+            <div class="trace-steps" id="traceStepsContainer"></div>
+          </div>
+        </div>
+
+        <!-- Right Telemetry & Anatomy Inspector -->
+        <aside class="inspector-pane" aria-label="Panel Inspektor Telemetri Audit">
+          <div class="inspector-body">
+            <!-- Selected Module Summary Card -->
+            <div class="mod-header-card">
+              <div class="mod-meta-row">
+                <span class="mod-code" id="inspCode">MOD-01 · STAGE 01</span>
+                <span class="status-badge ok" id="inspStatusBadge">
+                  <span class="ind-pip ok" id="inspStatusPip"></span>
+                  <span id="inspStatusText">TERVERIFIKASI</span>
+                </span>
+              </div>
+              <h2 class="mod-title" id="inspTitle">Neraca Saldo &amp; Buku Besar Piutang</h2>
+              <p class="mod-desc" id="inspDesc"></p>
+            </div>
+
+            <!-- Audit Assertions -->
+            <div>
+              <span class="section-label">Asersi Audit Terkait (PCAOB / ISA 315)</span>
+              <div class="assertion-list" id="inspAssertions"></div>
+            </div>
+
+            <!-- Workpaper & Substantive Telemetry -->
+            <div>
+              <span class="section-label">Telemetri Kertas Kerja &amp; Pengujian</span>
+              <div class="telemetry-box" id="inspTelemetry"></div>
+            </div>
+
+            <!-- Substantive Audit Procedure -->
+            <div>
+              <span class="section-label">Prosedur Audit Substantif (Vouching &amp; Tracing)</span>
+              <p class="procedure-text" id="inspProcedure"></p>
+            </div>
+
+            <!-- Scenario Diagnostic & Materiality Impact -->
+            <div class="diag-box" id="diagBox">
+              <div class="diag-head">
+                <span id="diagTitle">DIAGNOSTIK SKENARIO: NORMAL / WAJAR</span>
+                <span id="diagDelta">$0</span>
+              </div>
+              <p class="diag-body" id="diagBody"></p>
+
+              <div class="mat-meter">
+                <div class="mat-labels">
+                  <span>Dampak Salah Saji vs Performance Materiality ($265.000)</span>
+                  <span id="matPctLabel">0%</span>
+                </div>
+                <div class="mat-track">
+                  <div class="mat-fill" id="matFillBar" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Component Index -->
+          <div class="index-section">
+            <span class="section-label">Indeks Komponen Rig (Klik untuk Sorot)</span>
+            <div class="index-list" id="componentIndexList"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Plate Footer -->
+      <footer class="plate-footer">
+        <span>HILLSBURG HARDWARE CO. · SIKLUS PENJUALAN &amp; PENAGIHAN (BAB 16)</span>
+        <span>REF: ARENS, ELDER, BEASLEY — AUDITING &amp; ASSURANCE SERVICES</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Data Model: 5 Modul Utama Backward Audit Verification Rig
+     * Studi Kasus: Hillsburg Hardware Co. (Bab 16 - Pengujian Rincian Saldo Piutang Usaha)
+     */
+    const RIG_MODULES = [
+      {
+        id: "MOD-01",
+        stage: "STAGE 01 · GENERAL LEDGER",
+        shortName: "Neraca Saldo AR",
+        title: "Neraca Saldo & Buku Besar Piutang",
+        workpaper: "Schedule A-1 (Aged Trial Balance)",
+        sampleBasis: "100% Rekonsiliasi Sub-ledger ke GL",
+        assertions: ["Detail Tie-In", "Completeness", "Accuracy"],
+        description:
+          "Titik awal verifikasi mundur dari angka Piutang Usaha di Laporan Posisi Keuangan ($20.197.000) menuju Aged Trial Balance (Schedule A-1) dan Buku Besar Utama.",
+        procedure:
+          "Menjumlahkan ulang (footing) daftar umur piutang pada Schedule A-1, mencocokkan totalnya dengan saldo Buku Besar Piutang Usaha ($20.197.000), dan membandingkannya dengan ambang Performance Materiality ($265.000) serta Tolerable Misstatement ($442.000).",
+        // Posisi pusat isometrik (grid koordinat)
+        iso: { x: 155, y: 135, w: 96, d: 78, h: 46 },
+        scenarios: {
+          normal: {
+            status: "ok",
+            statusLabel: "REKONSILIASI COCOK",
+            misstatement: 0,
+            diagTitle: "DIAGNOSTIK: TIE-IN BUKU BESAR WAJAR",
+            diagText:
+              "Total Schedule A-1 sebesar $20.197.000 cocok 100% dengan akun kontrol Piutang Usaha di Buku Besar. Tidak ditemukan selisih footing maupun posting."
+          },
+          cutoff: {
+            status: "warn",
+            statusLabel: "TERDAMPAK LEBIH SAJI",
+            misstatement: 318000,
+            diagTitle: "PERINGATAN: SALDO GL TERLALU TINGGI",
+            diagText:
+              "Akumulasi pencatatan penjualan akhir tahun sebelum pengiriman riil menyebabkan saldo Piutang Usaha pada Schedule A-1 tercatat lebih saji (overstated) sebesar $318.000, melampaui Performance Materiality ($265.000)."
+          },
+          allowance: {
+            status: "ok",
+            statusLabel: "GROSS AR SESUAI",
+            misstatement: 0,
+            diagTitle: "DIAGNOSTIK: SALDO BRUTO VALID",
+            diagText:
+              "Saldo bruto piutang usaha sebesar $20.197.000 sesuai dengan buku besar, namun nilai realisasi neto (NRV) terpengaruh oleh estimasi penyisihan di MOD-02."
+          }
+        }
+      },
+      {
+        id: "MOD-02",
+        stage: "STAGE 02 · VALUATION",
+        shortName: "Analisis Umur",
+        title: "Analisis Umur & Cadangan Kerugian Piutang",
+        workpaper: "Schedule A-3 (Allowance Analysis)",
+        sampleBasis: "Stratifikasi > 90 Hari & Histori Kredit",
+        assertions: ["Valuation & Allocation", "Accuracy"],
+        description:
+          "Evaluasi kelayakan saldo Penyisihan Piutang Tak Tertagih ($1.240.000) untuk memastikan piutang disajikan pada Nilai Realisasi Neto (Net Realizable Value).",
+        procedure:
+          "Menguji akurasi pengelompokan umur piutang (0-30, 31-60, 61-90, >90 hari) ke tanggal faktur, mengevaluasi kolektibilitas pelanggan menunggak besar, dan menghitung ulang estimasi cadangan kerugian kredit ekspektasian.",
+        iso: { x: 300, y: 195, w: 96, d: 78, h: 42 },
+        scenarios: {
+          normal: {
+            status: "ok",
+            statusLabel: "NRV WAJAR",
+            misstatement: 18500,
+            diagTitle: "DIAGNOSTIK: PENYISIHAN MEMADAI",
+            diagText:
+              "Selisih estimasi penyisihan auditor dengan manajemen hanya $18.500 (7% dari Performance Materiality). Saldo Penyisihan $1.240.000 dinyatakan wajar."
+          },
+          cutoff: {
+            status: "ok",
+            statusLabel: "UMUR 0-30 HARI",
+            misstatement: 0,
+            diagTitle: "DIAGNOSTIK: KLASIFIKASI UMUR",
+            diagText:
+              "Faktur anomali cutoff masuk ke kelompok lancar (0-30 hari) sehingga belum memicu cadangan kerugian spesifik, namun tetap harus dieliminasi via jurnal penyesuaian."
+          },
+          allowance: {
+            status: "warn",
+            statusLabel: "KURANG SAJI MATERIAL",
+            misstatement: 395000,
+            diagTitle: "ANOMALI: CADANGAN KERUGIAN KURANG SAJI",
+            diagText:
+              "Dua pelanggan utama di kategori >90 hari (Midwest Builders & Apex Supply) mengalami gagal bayar. Penyisihan kurang saji sebesar $395.000 (149% dari Performance Materiality $265.000) — memerlukan AJE tambahan."
+          }
+        }
+      },
+      {
+        id: "MOD-03",
+        stage: "STAGE 03 · EXTERNAL EVIDENCE",
+        shortName: "Konfirmasi Eksternal",
+        title: "Konfirmasi Piutang Eksternal",
+        workpaper: "Schedule A-2 & B-1 (Confirmations)",
+        sampleBasis: "65 Konfirmasi Positif + 40 Negatif",
+        assertions: ["Existence", "Accuracy", "Rights & Obligations"],
+        description:
+          "Pengujian bukti pihak ketiga independen melalui pengiriman surat konfirmasi positif untuk saldo besar/berisiko dan konfirmasi negatif untuk saldo ritel homogen.",
+        procedure:
+          "Mengirimkan 65 konfirmasi positif di bawah kendali langsung auditor, menyelidiki seluruh selisih balasan pelanggan, dan menjalankan prosedur alternatif (pembayaran kas setelah tanggal neraca & dokumen pengiriman) untuk non-respons.",
+        iso: { x: 455, y: 145, w: 96, d: 78, h: 48 },
+        scenarios: {
+          normal: {
+            status: "ok",
+            statusLabel: "100% TEREKONSILIASI",
+            misstatement: 12000,
+            diagTitle: "DIAGNOSTIK: RESPONS KONFIRMASI VALID",
+            diagText:
+              "61 dari 65 konfirmasi positif kembali tanpa selisih material; 4 non-respons telah diverifikasi lunas melalui pelunasan kas Januari (subsequent cash receipts) dan Bill of Lading."
+          },
+          cutoff: {
+            status: "warn",
+            statusLabel: "SELISIH TIMING",
+            misstatement: 318000,
+            diagTitle: "PERINGATAN: BALASAN KONFIRMASI MENOLAK UTANG",
+            diagText:
+              "3 pelanggan konfirmasi positif melaporkan bahwa barang senilai $318.000 baru diterima pada 3-4 Januari tahun berikutnya sehingga belum diakui sebagai utang per 31 Desember."
+          },
+          allowance: {
+            status: "warn",
+            statusLabel: "SENGKETA KREDIT",
+            misstatement: 145000,
+            diagTitle: "CATATAN: KONFIRMASI MENGUNGKAP KLAIM KREDIT",
+            diagText:
+              "Balasan konfirmasi dari akun menunggak mengungkapkan klaim retur kualitas dan kesulitan likuiditas, memperkuat temuan kurang saji penyisihan pada MOD-02."
+          }
+        }
+      },
+      {
+        id: "MOD-04",
+        stage: "STAGE 04 · PERIOD BOUNDARY",
+        shortName: "Pengujian Cutoff",
+        title: "Rig Pengujian Pisah Batas / Cutoff",
+        workpaper: "Schedule B-2 (Sales & Return Cutoff)",
+        sampleBasis: "25 Transaksi Sebelum & Sesudah 31 Des",
+        assertions: ["Cutoff", "Accuracy"],
+        description:
+          "Verifikasi ketepatan periode pengakuan pendapatan penjualan dan retur penjualan di sekitar tanggal tutup buku 31 Desember.",
+        procedure:
+          "Membandingkan tanggal pencatatan pada Jurnal Penjualan dengan tanggal pada Bill of Lading / Surat Jalan serta syarat penyerahan barang (FOB Shipping Point vs FOB Destination) untuk 25 transaksi terakhir Desember dan 25 transaksi pertama Januari.",
+        iso: { x: 445, y: 310, w: 96, d: 78, h: 42 },
+        scenarios: {
+          normal: {
+            status: "ok",
+            statusLabel: "CUTOFF AKURAT",
+            misstatement: 0,
+            diagTitle: "DIAGNOSTIK: PISAH BATAS PERIODE TEPAT",
+            diagText:
+              "Seluruh pengiriman sebelum tengah malam 31 Desember (FOB Shipping Point) telah dicatat pada tahun berjalan, dan pengiriman Januari dicatat pada periode berikutnya."
+          },
+          cutoff: {
+            status: "warn",
+            statusLabel: "PELANGGARAN FOB",
+            misstatement: 318000,
+            diagTitle: "ANOMALI KRITIS: PREMATURE REVENUE RECOGNITION",
+            diagText:
+              "Ditemukan 4 faktur penjualan bernilai $318.000 dengan syarat FOB Destination dicatat pada 30 Desember, padahal barang baru tiba di gudang pelanggan pada 3 Januari. Melanggar kriteria pengakuan pendapatan & melampaui PM ($265.000)."
+          },
+          allowance: {
+            status: "ok",
+            statusLabel: "CUTOFF NORMAL",
+            misstatement: 0,
+            diagTitle: "DIAGNOSTIK: PISAH BATAS NORMAL",
+            diagText:
+              "Tidak ditemukan pergeseran periode penjualan maupun retur penjualan di sekitar tanggal neraca 31 Desember."
+          }
+        }
+      },
+      {
+        id: "MOD-05",
+        stage: "STAGE 05 · SOURCE VOUCHING",
+        shortName: "Dokumen Sumber",
+        title: "Jejak Dokumen Sumber / Vouching",
+        workpaper: "Schedule B-3 (Vouching Trail Matrix)",
+        sampleBasis: "45 Sampel Faktur -> BOL -> PO Pelanggan",
+        assertions: ["Occurrence", "Existence", "Accuracy"],
+        description:
+          "Titik akhir verifikasi mundur (vouching): menelusuri jurnal penjualan kembali ke Faktur Penjualan, Bill of Lading (Surat Jalan), dan Purchase Order (PO) pelanggan.",
+        procedure:
+          "Memilih sampel transaksi dari Buku Pembantu Piutang dan Jurnal Penjualan, lalu melakukan vouching ke Faktur Penjualan duplikat, Bill of Lading yang ditandatangani ekspedisi pihak ketiga, dan Pesanan Pelanggan yang disetujui kredit.",
+        iso: { x: 615, y: 245, w: 96, d: 78, h: 46 },
+        scenarios: {
+          normal: {
+            status: "ok",
+            statusLabel: "BUKTI LENGKAP",
+            misstatement: 0,
+            diagTitle: "DIAGNOSTIK: JEJAK VOUCHING VALID",
+            diagText:
+              "100% sampel transaksi memiliki paket dokumen sumber lengkap: PO Pelanggan sah, Faktur sesuai harga daftar, dan Bill of Lading bertanda tangan kurir eksternal."
+          },
+          cutoff: {
+            status: "warn",
+            statusLabel: "BOL JANUARI",
+            misstatement: 318000,
+            diagTitle: "TEMUAN VOUCHING: TANGGAL SERAH TERIMA TIDAK SESUAI",
+            diagText:
+              "Vouching terhadap 4 faktur akhir tahun menunjukkan bukti serah terima ekspedisi (POD/BOL) bertanggal 3 Januari tahun berikutnya. Jurnal koreksi: Dr. Penjualan $318.000 / Cr. Piutang Usaha $318.000."
+          },
+          allowance: {
+            status: "ok",
+            statusLabel: "TRANSAKSI SAH",
+            misstatement: 0,
+            diagTitle: "DIAGNOSTIK: KETERJADIAN PENJUALAN SAH",
+            diagText:
+              "Seluruh piutang yang bermasalah pada MOD-02 terbukti berasal dari pengiriman barang yang sah (Occurrence valid), namun gagal ditagih karena kebangkrutan pelanggan."
+          }
+        }
+      }
+    ];
+
+    // Koneksi jalur sinyal verifikasi mundur antar modul
+    const CONDUIT_LINKS = [
+      { from: "MOD-01", to: "MOD-02", label: "Tie-In -> Aging" },
+      { from: "MOD-02", to: "MOD-03", label: "Stratifikasi -> Konfirmasi" },
+      { from: "MOD-03", to: "MOD-04", label: "Timing -> Cutoff" },
+      { from: "MOD-04", to: "MOD-05", label: "Jurnal -> Vouching" }
+    ];
+
+    const PERFORMANCE_MATERIALITY = 265000;
+
+    // Application State
+    let state = {
+      selectedId: "MOD-01",
+      scenario: "normal", // 'normal' | 'cutoff' | 'allowance'
+      theme: "dark",
+      autoScan: false,
+      scanTimer: null
+    };
+
+    /**
+     * Helper Geometri Isometrik 3D
+     * Menghasilkan poligon 3 sisi (top, left, right) untuk prisma balok isometrik 30 derajat.
+     */
+    function createIsoPrism(cx, cy, w, d, h) {
+      const cos30 = 0.8660254;
+      const sin30 = 0.5;
+
+      const hw = w / 2;
+      const hd = d / 2;
+
+      // 4 titik bidang atas (top diamond)
+      const pTop = { x: cx, y: cy - (hw + hd) * sin30 - h };
+      const pRight = { x: cx + hw * cos30, y: cy + (hw - hd) * sin30 - h };
+      const pBottom = { x: cx + (hw - hd) * cos30, y: cy + (hw + hd) * sin30 - h };
+      const pLeft = { x: cx - hd * cos30, y: cy + (hd - hw) * sin30 - h };
+
+      // 3 titik bidang bawah yang terlihat
+      const bRight = { x: pRight.x, y: pRight.y + h };
+      const bBottom = { x: pBottom.x, y: pBottom.y + h };
+      const bLeft = { x: pLeft.x, y: pLeft.y + h };
+
+      const topPoints = `${pTop.x.toFixed(1)},${pTop.y.toFixed(1)} ${pRight.x.toFixed(1)},${pRight.y.toFixed(1)} ${pBottom.x.toFixed(1)},${pBottom.y.toFixed(1)} ${pLeft.x.toFixed(1)},${pLeft.y.toFixed(1)}`;
+      const leftPoints = `${pLeft.x.toFixed(1)},${pLeft.y.toFixed(1)} ${pBottom.x.toFixed(1)},${pBottom.y.toFixed(1)} ${bBottom.x.toFixed(1)},${bBottom.y.toFixed(1)} ${bLeft.x.toFixed(1)},${bLeft.y.toFixed(1)}`;
+      const rightPoints = `${pBottom.x.toFixed(1)},${pBottom.y.toFixed(1)} ${pRight.x.toFixed(1)},${pRight.y.toFixed(1)} ${bRight.x.toFixed(1)},${bRight.y.toFixed(1)} ${bBottom.x.toFixed(1)},${bBottom.y.toFixed(1)}`;
+
+      return {
+        topPoints,
+        leftPoints,
+        rightPoints,
+        centerTop: {
+          x: (pTop.x + pBottom.x) / 2,
+          y: (pTop.y + pBottom.y) / 2
+        },
+        ledAnchor: {
+          x: pRight.x - 14,
+          y: pRight.y
+        },
+        baseAnchor: {
+          x: (bLeft.x + bRight.x) / 2,
+          y: (bLeft.y + bRight.y) / 2
+        }
+      };
+    }
+
+    function formatCurrency(num) {
+      if (num === 0) return "$0";
+      return "$" + num.toLocaleString("id-ID");
+    }
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    /**
+     * Render Chassis & Base Grid Isometrik pada SVG
+     */
+    function renderChassis() {
+      const chassis = document.getElementById("chassisLayer");
+      chassis.innerHTML = "";
+
+      // Base architectural plate slab
+      const slab = createIsoPrism(385, 255, 590, 440, 14);
+      const slabGroup = svgEl("g", { opacity: "0.9" });
+
+      slabGroup.appendChild(
+        svgEl("polygon", {
+          points: slab.topPoints,
+          fill: "var(--tone-dark-top)",
+          stroke: "var(--border-strong)",
+          "stroke-width": "1.2"
+        })
+      );
+      slabGroup.appendChild(
+        svgEl("polygon", {
+          points: slab.leftPoints,
+          fill: "var(--tone-dark-left)",
+          stroke: "var(--border)",
+          "stroke-width": "1"
+        })
+      );
+      slabGroup.appendChild(
+        svgEl("polygon", {
+          points: slab.rightPoints,
+          fill: "var(--tone-dark-right)",
+          stroke: "var(--border)",
+          "stroke-width": "1"
+        })
+      );
+
+      // Isometric blueprint lines on top of the chassis
+      const gridLines = [
+        "M 180,210 L 460,72",
+        "M 255,250 L 535,112",
+        "M 330,290 L 610,152",
+        "M 405,330 L 685,192",
+        "M 205,155 L 545,325",
+        "M 295,110 L 635,280"
+      ];
+      gridLines.forEach((d) => {
+        slabGroup.appendChild(
+          svgEl("path", {
+            d,
+            stroke: "var(--border-strong)",
+            "stroke-width": "0.75",
+            "stroke-dasharray": "3 5",
+            opacity: "0.55"
+          })
+        );
+      });
+
+      chassis.appendChild(slabGroup);
+    }
+
+    /**
+     * Render Conduits (Jalur Sinyal Verifikasi Mundur)
+     */
+    function renderConduits() {
+      const conduitLayer = document.getElementById("conduitLayer");
+      conduitLayer.innerHTML = "";
+
+      const moduleMap = {};
+      RIG_MODULES.forEach((m) => {
+        moduleMap[m.id] = createIsoPrism(m.iso.x, m.iso.y, m.iso.w, m.iso.d, m.iso.h);
+      });
+
+      CONDUIT_LINKS.forEach((link) => {
+        const srcMod = RIG_MODULES.find((m) => m.id === link.from);
+        const dstMod = RIG_MODULES.find((m) => m.id === link.to);
+        const srcGeom = moduleMap[link.from];
+        const dstGeom = moduleMap[link.to];
+
+        const srcScenario = srcMod.scenarios[state.scenario];
+        const dstScenario = dstMod.scenarios[state.scenario];
+        const isWarn = srcScenario.status === "warn" || dstScenario.status === "warn";
+
+        // Isometric elbow routing between module bases
+        const x1 = srcGeom.baseAnchor.x;
+        const y1 = srcGeom.baseAnchor.y - 6;
+        const x2 = dstGeom.baseAnchor.x;
+        const y2 = dstGeom.baseAnchor.y - 6;
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2 + 14;
+
+        const pathData = `M ${x1.toFixed(1)},${y1.toFixed(1)} L ${midX.toFixed(1)},${midY.toFixed(1)} L ${x2.toFixed(1)},${y2.toFixed(1)}`;
+
+        conduitLayer.appendChild(
+          svgEl("path", {
+            d: pathData,
+            class: "conduit-base"
+          })
+        );
+
+        conduitLayer.appendChild(
+          svgEl("path", {
+            d: pathData,
+            class: `conduit-signal ${isWarn ? "warn" : ""}`,
+            "marker-end": isWarn ? "url(#arrowWarn)" : "url(#arrowOk)"
+          })
+        );
+      });
+    }
+
+    /**
+     * Render 5 Isometric 3D Modules + LEDs + Labels
+     */
+    function renderModules() {
+      const modulesLayer = document.getElementById("modulesLayer");
+      const labelsLayer = document.getElementById("labelsLayer");
+      modulesLayer.innerHTML = "";
+      labelsLayer.innerHTML = "";
+
+      RIG_MODULES.forEach((mod) => {
+        const geom = createIsoPrism(mod.iso.x, mod.iso.y, mod.iso.w, mod.iso.d, mod.iso.h);
+        const scenData = mod.scenarios[state.scenario];
+        const isSelected = state.selectedId === mod.id;
+        const isWarn = scenData.status === "warn";
+
+        const g = svgEl("g", {
+          class: `iso-module ${isSelected ? "selected" : ""} ${isWarn ? "is-warn" : ""}`,
+          filter: "url(#isoShadow)",
+          tabindex: "0",
+          role: "button",
+          "aria-label": `${mod.id}: ${mod.title}`
+        });
+
+        // 3 Faces of Isometric Prism
+        g.appendChild(svgEl("polygon", { points: geom.leftPoints, class: "face-left" }));
+        g.appendChild(svgEl("polygon", { points: geom.rightPoints, class: "face-right" }));
+        g.appendChild(svgEl("polygon", { points: geom.topPoints, class: "face-top" }));
+
+        // Top-deck inner technical sub-plate
+        const innerGeom = createIsoPrism(
+          mod.iso.x,
+          mod.iso.y - mod.iso.h - 2,
+          mod.iso.w * 0.62,
+          mod.iso.d * 0.62,
+          5
+        );
+        g.appendChild(
+          svgEl("polygon", {
+            points: innerGeom.topPoints,
+            fill: "var(--bg-inset)",
+            stroke: isSelected ? "var(--lit-accent)" : "var(--border-strong)",
+            "stroke-width": "1"
+          })
+        );
+
+        // Status LED Indicator on Top Right Corner
+        const ledColor = isWarn ? "var(--warn)" : "var(--ok)";
+        if (isWarn || isSelected) {
+          g.appendChild(
+            svgEl("circle", {
+              cx: geom.ledAnchor.x,
+              cy: geom.ledAnchor.y,
+              r: "7",
+              fill: ledColor,
+              class: "led-pulse"
+            })
+          );
+        }
+        g.appendChild(
+          svgEl("circle", {
+            cx: geom.ledAnchor.x,
+            cy: geom.ledAnchor.y,
+            r: "3.8",
+            fill: ledColor,
+            stroke: "var(--bg-card)",
+            "stroke-width": "1"
+          })
+        );
+
+        // Module ID Text on Top Face
+        const codeTxt = svgEl("text", {
+          x: geom.centerTop.x,
+          y: geom.centerTop.y + 3,
+          "text-anchor": "middle",
+          fill: "var(--text-primary)",
+          "font-family": "var(--mono)",
+          "font-size": "10.5",
+          "font-weight": "700",
+          "letter-spacing": "0.06em"
+        });
+        codeTxt.textContent = mod.id;
+        g.appendChild(codeTxt);
+
+        // Event Listeners
+        g.addEventListener("click", () => selectModule(mod.id, true));
+        g.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectModule(mod.id, true);
+          }
+        });
+
+        modulesLayer.appendChild(g);
+
+        // Callout Tag Below/Above Module
+        const tagY = geom.baseAnchor.y + 20;
+        const pillW = 122;
+        const pillH = 22;
+
+        const labelG = svgEl("g", { style: "pointer-events: none;" });
+        labelG.appendChild(
+          svgEl("rect", {
+            x: geom.baseAnchor.x - pillW / 2,
+            y: tagY - 14,
+            width: pillW,
+            height: pillH,
+            rx: "5",
+            fill: "var(--bg-card)",
+            stroke: isSelected ? "var(--lit-accent)" : isWarn ? "var(--warn)" : "var(--border-strong)",
+            "stroke-width": isSelected ? "1.4" : "1"
+          })
+        );
+
+        const nameTxt = svgEl("text", {
+          x: geom.baseAnchor.x,
+          y: tagY,
+          "text-anchor": "middle",
+          fill: "var(--text-primary)",
+          "font-family": "var(--sans)",
+          "font-size": "10.5",
+          "font-weight": "600"
+        });
+        nameTxt.textContent = mod.shortName;
+        labelG.appendChild(nameTxt);
+
+        labelsLayer.appendChild(labelG);
+      });
+    }
+
+    /**
+     * Render Bottom Trace Bar & Right Component Index
+     */
+    function renderLists() {
+      const traceContainer = document.getElementById("traceStepsContainer");
+      const indexContainer = document.getElementById("componentIndexList");
+      traceContainer.innerHTML = "";
+      indexContainer.innerHTML = "";
+
+      RIG_MODULES.forEach((mod, idx) => {
+        const scenData = mod.scenarios[state.scenario];
+        const isSelected = state.selectedId === mod.id;
+        const isWarn = scenData.status === "warn";
+
+        // 1. Bottom Vouching Trace Step
+        const stepBtn = document.createElement("button");
+        stepBtn.type = "button";
+        stepBtn.className = `trace-node ${isSelected ? "active" : ""}`;
+        stepBtn.innerHTML = `
+          <span>${idx + 1}. ${mod.id}</span>
+          <span class="ind-pip ${isWarn ? "warn" : "ok"}"></span>
+        `;
+        stepBtn.addEventListener("click", () => selectModule(mod.id, true));
+        traceContainer.appendChild(stepBtn);
+
+        // 2. Inspector Component Index Item
+        const idxBtn = document.createElement("button");
+        idxBtn.type = "button";
+        idxBtn.className = `index-item ${isSelected ? "active" : ""}`;
+        idxBtn.innerHTML = `
+          <div class="idx-left">
+            <span class="ind-pip ${isWarn ? "warn" : "ok"}"></span>
+            <span class="idx-code">${mod.id}</span>
+            <span class="idx-name">${mod.title}</span>
+          </div>
+          <span class="idx-wp">${mod.workpaper.split(" ")[0]} ${mod.workpaper.split(" ")[1] || ""}</span>
+        `;
+        idxBtn.addEventListener("click", () => selectModule(mod.id, true));
+        indexContainer.appendChild(idxBtn);
+      });
+    }
+
+    /**
+     * Update Telemetry Inspector Panel for Selected Module & Active Scenario
+     */
+    function renderInspector() {
+      const mod = RIG_MODULES.find((m) => m.id === state.selectedId) || RIG_MODULES[0];
+      const scenData = mod.scenarios[state.scenario];
+      const isWarn = scenData.status === "warn";
+
+      // Top HUD & Header Status
+      document.getElementById("hudActiveModule").innerHTML =
+        `<span>FOKUS: ${mod.id} · ${mod.workpaper.split("(")[0].trim().toUpperCase()}</span>`;
+
+      const anyWarn = RIG_MODULES.some((m) => m.scenarios[state.scenario].status === "warn");
+      const globalDot = document.getElementById("globalStatusDot");
+      globalDot.className = `status-dot ${anyWarn ? "warn" : ""}`;
+
+      const scenarioLabels = {
+        normal: "MODE: WAJAR (UNMODIFIED)",
+        cutoff: "MODE: ANOMALI CUTOFF AKHIR TAHUN",
+        allowance: "MODE: KEKURANGAN PENYISIHAN PIUTANG"
+      };
+      document.getElementById("scenarioHeaderTag").textContent = scenarioLabels[state.scenario];
+
+      // Module Header Card
+      document.getElementById("inspCode").textContent = `${mod.id} · ${mod.stage}`;
+      document.getElementById("inspTitle").textContent = mod.title;
+      document.getElementById("inspDesc").textContent = mod.description;
+
+      const badge = document.getElementById("inspStatusBadge");
+      const pip = document.getElementById("inspStatusPip");
+      badge.className = `status-badge ${isWarn ? "warn" : "ok"}`;
+      pip.className = `ind-pip ${isWarn ? "warn" : "ok"}`;
+      document.getElementById("inspStatusText").textContent = scenData.statusLabel;
+
+      // Assertions
+      const assertionsEl = document.getElementById("inspAssertions");
+      assertionsEl.innerHTML = mod.assertions
+        .map((a) => `<span class="assertion-pill">${a}</span>`)
+        .join("");
+
+      // Workpaper Telemetry Rows
+      document.getElementById("inspTelemetry").innerHTML = `
+        <div class="tele-row">
+          <span class="tele-key">KERTAS KERJA</span>
+          <span class="tele-val">${mod.workpaper}</span>
+        </div>
+        <div class="tele-row">
+          <span class="tele-key">BASIS SAMPEL</span>
+          <span class="tele-val">${mod.sampleBasis}</span>
+        </div>
+        <div class="tele-row">
+          <span class="tele-key">SALDO AKUN UJI</span>
+          <span class="tele-val">$20.197.000 (Gross AR)</span>
+        </div>
+      `;
+
+      // Substantive Procedure
+      document.getElementById("inspProcedure").textContent = mod.procedure;
+
+      // Scenario Diagnostic Box & Materiality Bar
+      const diagBox = document.getElementById("diagBox");
+      diagBox.className = `diag-box ${isWarn ? "warn" : ""}`;
+      document.getElementById("diagTitle").textContent = scenData.diagTitle;
+      document.getElementById("diagDelta").textContent =
+        scenData.misstatement > 0 ? `Salah Saji: ${formatCurrency(scenData.misstatement)}` : "Salah Saji: $0";
+      document.getElementById("diagBody").textContent = scenData.diagText;
+
+      const pct = Math.round((scenData.misstatement / PERFORMANCE_MATERIALITY) * 100);
+      const clampedPct = Math.min(pct, 100);
+      document.getElementById("matPctLabel").textContent = `${pct}% dari PM`;
+      const fillBar = document.getElementById("matFillBar");
+      fillBar.className = `mat-fill ${isWarn ? "warn" : ""}`;
+      fillBar.style.width = `${clampedPct}%`;
+    }
+
+    /**
+     * Master UI Refresh
+     */
+    function refreshAll() {
+      renderChassis();
+      renderConduits();
+      renderModules();
+      renderLists();
+      renderInspector();
+    }
+
+    function selectModule(moduleId, stopAutoScan = false) {
+      if (stopAutoScan && state.autoScan) {
+        toggleAutoScan(false);
+      }
+      state.selectedId = moduleId;
+      refreshAll();
+    }
+
+    /**
+     * Auto-Scan Rig Sequential Inspector
+     */
+    function toggleAutoScan(forceState) {
+      const nextState = typeof forceState === "boolean" ? forceState : !state.autoScan;
+      state.autoScan = nextState;
+
+      const btn = document.getElementById("btnAutoScan");
+      const label = document.getElementById("scanLabel");
+
+      if (state.autoScan) {
+        btn.classList.add("active");
+        label.textContent = "Hentikan Scan";
+        state.scanTimer = setInterval(() => {
+          const curIdx = RIG_MODULES.findIndex((m) => m.id === state.selectedId);
+          const nextIdx = (curIdx + 1) % RIG_MODULES.length;
+          state.selectedId = RIG_MODULES[nextIdx].id;
+          refreshAll();
+        }, 2600);
+      } else {
+        btn.classList.remove("active");
+        label.textContent = "Auto-Scan Rig";
+        if (state.scanTimer) {
+          clearInterval(state.scanTimer);
+          state.scanTimer = null;
+        }
+      }
+    }
+
+    /**
+     * Event Bindings
+     */
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light");
+      state.theme = isLight ? "light" : "dark";
+      document.getElementById("themeLabel").textContent = isLight ? "Mode Gelap" : "Mode Terang";
+    });
+
+    document.getElementById("btnAutoScan").addEventListener("click", () => {
+      toggleAutoScan();
+    });
+
+    document.querySelectorAll(".scenario-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".scenario-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.scenario = btn.dataset.scenario;
+
+        // Fokus otomatis ke modul utama yang terdampak pada skenario anomali
+        if (state.scenario === "cutoff") {
+          state.selectedId = "MOD-04";
+        } else if (state.scenario === "allowance") {
+          state.selectedId = "MOD-02";
+        }
+        refreshAll();
+      });
+    });
+
+    // Initialize Application
+    window.addEventListener("DOMContentLoaded", () => {
+      refreshAll();
+    });
+  </script>
+</body>
+</html>

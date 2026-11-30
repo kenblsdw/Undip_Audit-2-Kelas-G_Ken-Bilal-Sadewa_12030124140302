@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku Hidup Interaktif 3D • Alur Kerja Audit Mundur Bab 16</title>
+  <style>
+    :root {
+      --bg-desk: #0d1118;
+      --bg-desk-accent: #161d2a;
+      --book-cover: #1b2434;
+      --book-spine: #0a0e14;
+      --page-left: #f9f6ef;
+      --page-right: #f4efe4;
+      --page-edge: #dfd7c6;
+      --ink-primary: #1a202c;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --accent-navy: #1e3a5f;
+      --accent-gold: #b47b2b;
+      --accent-emerald: #137a4b;
+      --accent-crimson: #b91c1c;
+      --card-bg: #ffffff;
+      --card-border: #e2dacb;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --serif: "Georgia", "Times New Roman", serif;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body.dark-paper {
+      --bg-desk: #07090d;
+      --bg-desk-accent: #101520;
+      --book-cover: #131926;
+      --book-spine: #05070a;
+      --page-left: #161b26;
+      --page-right: #121721;
+      --page-edge: #242d3d;
+      --ink-primary: #e6ebf5;
+      --ink-secondary: #9aa5b8;
+      --ink-muted: #6e7a91;
+      --accent-navy: #60a5fa;
+      --accent-gold: #eab308;
+      --accent-emerald: #34d399;
+      --accent-crimson: #f87171;
+      --card-bg: #1c2331;
+      --card-border: #2b3548;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 18%, var(--bg-desk-accent) 0%, var(--bg-desk) 82%);
+      color: var(--ink-primary);
+      font-family: var(--sans);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s ease;
+    }
+
+    /* Top Studio Header */
+    .studio-header {
+      background: rgba(10, 14, 22, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+      padding: 14px 24px;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 3px;
+    }
+
+    .studio-header h1 {
+      margin: 0 0 4px;
+      font-size: clamp(17px, 2vw, 22px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .studio-header p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      max-width: 780px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tool-btn {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: #fbbf24;
+    }
+
+    /* Main Book Stage */
+    .stage-main {
+      flex: 1;
+      max-width: 1340px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Chapter Ribbon Navigation */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px 14px;
+    }
+
+    .chapter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chap-tab {
+      appearance: none;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 6px 11px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chap-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .chap-tab.active {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #fbbf24;
+      box-shadow: 0 2px 10px rgba(251, 191, 36, 0.3);
+    }
+
+    .page-indicator {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* 3D Perspective Book Wrapper */
+    .book-viewport {
+      perspective: 2400px;
+      width: 100%;
+    }
+
+    .book-cover-frame {
+      background: var(--book-cover);
+      padding: 12px 14px 16px;
+      border-radius: 14px;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-cover-frame.tilt-view {
+      transform: rotateX(4deg);
+    }
+
+    /* Page Stack Edges */
+    .book-spread {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--page-edge);
+      border-radius: 8px;
+      box-shadow:
+        -4px 4px 0 var(--page-edge),
+        4px 4px 0 var(--page-edge),
+        0 8px 20px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      min-height: 640px;
+    }
+
+    /* Central 3D Spine Crease */
+    .spine-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 44px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.08) 38%,
+        rgba(0, 0, 0, 0.24) 50%,
+        rgba(0, 0, 0, 0.08) 62%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Flip Animation Overlay Leaf */
+    .flip-leaf {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      z-index: 20;
+      pointer-events: none;
+      transform-style: preserve-3d;
+      opacity: 0;
+    }
+
+    .flip-leaf.flip-next {
+      right: 0;
+      transform-origin: left center;
+      background: linear-gradient(90deg, rgba(0,0,0,0.18), var(--page-right) 18%);
+      animation: pageFlipNext 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .flip-leaf.flip-prev {
+      left: 0;
+      transform-origin: right center;
+      background: linear-gradient(-90deg, rgba(0,0,0,0.18), var(--page-left) 18%);
+      animation: pageFlipPrev 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes pageFlipNext {
+      0% { opacity: 0.95; transform: rotateY(0deg); box-shadow: -12px 0 28px rgba(0,0,0,0.3); }
+      50% { opacity: 1; transform: rotateY(-95deg); }
+      100% { opacity: 0; transform: rotateY(-180deg); }
+    }
+
+    @keyframes pageFlipPrev {
+      0% { opacity: 0.95; transform: rotateY(0deg); box-shadow: 12px 0 28px rgba(0,0,0,0.3); }
+      50% { opacity: 1; transform: rotateY(95deg); }
+      100% { opacity: 0; transform: rotateY(180deg); }
+    }
+
+    /* Spread Visibility */
+    .spread-section {
+      display: none;
+      padding: 24px 28px 26px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .spread-section.active-spread {
+      display: flex;
+      animation: fadePageIn 0.32s ease;
+    }
+
+    .spread-section.page-left {
+      background: linear-gradient(90deg, var(--page-left) 93%, rgba(0, 0, 0, 0.04) 100%);
+      border-right: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .spread-section.page-right {
+      background: linear-gradient(-90deg, var(--page-right) 93%, rgba(0, 0, 0, 0.04) 100%);
+    }
+
+    @keyframes fadePageIn {
+      from { opacity: 0.35; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Page Running Header */
+    .page-running-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--card-border);
+    }
+
+    .spread-section h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(19px, 1.9vw, 23px);
+      line-height: 1.28;
+      color: var(--ink-primary);
+    }
+
+    .lead-sub {
+      margin: -6px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent-navy);
+    }
+
+    .narrative-copy p {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+    }
+    .narrative-copy p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Formula & Rule Callout Box */
+    .formula-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent-navy);
+      border-radius: 8px;
+      padding: 11px 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .formula-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-navy);
+      margin-bottom: 4px;
+    }
+
+    .formula-body {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-primary);
+      line-height: 1.5;
+    }
+
+    /* Margin Note */
+    .margin-note {
+      background: rgba(180, 123, 43, 0.09);
+      border: 1px dashed var(--accent-gold);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    /* Interactive Predict-then-Reveal Flap */
+    .flap-widget {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .flap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .flap-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+    }
+
+    .flap-toggle-btn {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent-navy);
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .flap-toggle-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .flap-question {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 8px;
+    }
+
+    .flap-cover {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(30, 58, 95, 0.06),
+        rgba(30, 58, 95, 0.06) 8px,
+        rgba(30, 58, 95, 0.11) 8px,
+        rgba(30, 58, 95, 0.11) 16px
+      );
+      border: 1px dashed var(--accent-navy);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-style: italic;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .flap-answer {
+      display: none;
+      background: rgba(19, 122, 75, 0.08);
+      border: 1px solid var(--accent-emerald);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      animation: fadePageIn 0.25s ease;
+    }
+
+    .flap-widget.revealed .flap-cover {
+      display: none;
+    }
+
+    .flap-widget.revealed .flap-answer {
+      display: block;
+    }
+
+    /* Right Page 3D Pop-Up Lab Container */
+    .popup-lab-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .lab-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 8px;
+    }
+
+    .lab-title-row h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .lab-hint {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--accent-navy);
+      background: rgba(30, 58, 95, 0.08);
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    /* Chapter 1: 3D Pop-Up 5-Layer Tower */
+    .tower-3d-stage {
+      perspective: 900px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tower-layer {
+      background: var(--page-left);
+      border: 1.5px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transform: rotateX(10deg);
+      box-shadow: 0 5px 0 var(--page-edge), 0 8px 14px rgba(0, 0, 0, 0.08);
+      transition: all 0.22s ease;
+    }
+
+    .tower-layer:hover {
+      transform: rotateX(4deg) translateY(-2px);
+      border-color: var(--accent-navy);
+    }
+
+    .tower-layer.active-layer {
+      background: var(--accent-navy);
+      color: #ffffff;
+      border-color: var(--accent-navy);
+      transform: rotateX(0deg) translateY(-3px) scale(1.01);
+      box-shadow: 0 6px 0 #0f233c, 0 12px 20px rgba(30, 58, 95, 0.28);
+    }
+
+    .layer-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .layer-wp {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      opacity: 0.85;
+    }
+
+    .tower-detail-box {
+      background: var(--page-right);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    /* KPI Strip inside Right Pages */
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-mini {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .kpi-mini-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .kpi-mini-val {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 2px 0;
+    }
+
+    .kpi-mini-sub {
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    /* Chapter 2: 3D Pillars Aging Simulator */
+    .pillars-stage {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      gap: 8px;
+      height: 165px;
+      padding: 14px 10px 8px;
+      background: var(--page-left);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+    }
+
+    .pillar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 5px;
+    }
+
+    .pillar-val {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .pillar-bar {
+      width: 72%;
+      min-height: 14px;
+      border-radius: 5px 5px 2px 2px;
+      background: linear-gradient(135deg, #2563eb 0%, #1e3a5f 100%);
+      box-shadow: 4px 0 0 rgba(15, 23, 42, 0.25), 0 4px 10px rgba(30, 58, 95, 0.2);
+      transition: height 0.3s ease;
+    }
+
+    .pillar-col.warn-col .pillar-bar {
+      background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
+    }
+
+    .pillar-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-secondary);
+      text-align: center;
+    }
+
+    .slider-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 95px 1fr 44px;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-navy);
+      cursor: pointer;
+    }
+
+    /* Tables on Pages */
+    .audit-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 7px;
+    }
+
+    table.audit-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    table.audit-tbl th {
+      background: var(--page-left);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    table.audit-tbl td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--card-border);
+      color: var(--ink-primary);
+      vertical-align: top;
+    }
+
+    table.audit-tbl tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-ok {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      background: rgba(19, 122, 75, 0.12);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .badge-warn {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-crimson);
+      background: rgba(185, 28, 28, 0.12);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .subtab-bar {
+      display: flex;
+      gap: 6px;
+    }
+
+    .subtab-btn {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--page-left);
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: var(--accent-navy);
+      color: #ffffff;
+      border-color: var(--accent-navy);
+    }
+
+    .aje-box {
+      background: rgba(185, 28, 28, 0.07);
+      border: 1px solid rgba(185, 28, 28, 0.35);
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .aje-code {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent-crimson);
+    }
+
+    /* Chapter 4: Confirmation Diagnostic Drawer */
+    .diag-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: var(--page-left);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .diag-select {
+      width: 100%;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--ink-primary);
+    }
+
+    .case-dossier-card {
+      background: var(--card-bg);
+      border-left: 3px solid var(--accent-navy);
+      padding: 9px 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+
+    .diag-feedback {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .diag-feedback.show-ok {
+      display: block;
+      background: rgba(19, 122, 75, 0.12);
+      border: 1px solid var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .diag-feedback.show-err {
+      display: block;
+      background: rgba(185, 28, 28, 0.1);
+      border: 1px solid var(--accent-crimson);
+      color: var(--accent-crimson);
+    }
+
+    /* Chapter 5: Quiz Arena */
+    .quiz-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-q-text {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quiz-opt-btn {
+      appearance: none;
+      text-align: left;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--card-border);
+      background: var(--page-left);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent-navy);
+      background: rgba(30, 58, 95, 0.08);
+    }
+
+    .quiz-opt-btn.correct {
+      background: rgba(19, 122, 75, 0.15);
+      border-color: var(--accent-emerald);
+      font-weight: 600;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: rgba(185, 28, 28, 0.13);
+      border-color: var(--accent-crimson);
+    }
+
+    .quiz-explain {
+      display: none;
+      font-size: 12px;
+      background: var(--page-right);
+      border: 1px solid var(--card-border);
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 6px;
+      padding: 8px 11px;
+    }
+
+    .quiz-nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Bottom Page Turn Controls */
+    .bottom-turn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 4px;
+    }
+
+    .turn-btn {
+      appearance: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fbbf24;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.28);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .turn-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .turn-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .keyboard-hint {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    /* Studio Footer */
+    .studio-footer {
+      background: rgba(10, 14, 22, 0.9);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 24px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Responsive Mobile & Tablet */
+    @media (max-width: 980px) {
+      .book-spread {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .spine-crease {
+        display: none;
+      }
+      .spread-section.page-left {
+        border-right: none;
+        border-bottom: 2px dashed var(--card-border);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .spread-section {
+        padding: 18px 15px;
+      }
+      .kpi-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .slider-row {
+        grid-template-columns: 82px 1fr 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-header">
+    <div class="header-inner">
+      <div>
+        <div class="header-kicker">Buku Hidup Interaktif 3D • Alur Kerja Audit Mundur Bab 16</div>
+        <h1>Audit Piutang Usaha &amp; Penyisihan Piutang Tak Tertagih</h1>
+        <p>Studi Kasus <strong>Hillsburg Hardware Co.</strong> (31 Desember 2023) bersama Laboratorium Kasus Sofia Garza, Chicago Company (16-34), Makoto Auto Parts (16-29), dan Reliable Service Co. (16-36).</p>
+      </div>
+      <div class="toolbar-group" role="toolbar" aria-label="Kontrol Buku Digital">
+        <button type="button" class="tool-btn" id="btnTiltBook" title="Ubah Sudut Perspektif 3D Buku">
+          <span>Sudut 3D: Datar</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnPaperTheme" title="Ganti Kertas Gading / Mode Malam">
+          <span>Kertas: Gading</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnRevealAllFlaps" title="Buka Semua Lipatan Prediksi lalu Ungkap">
+          <span>Buka Semua Lipatan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-main">
+    <nav class="chapter-nav" aria-label="Navigasi Bab Buku">
+      <div class="chapter-tabs" id="chapterTabs">
+        <button type="button" class="chap-tab active" data-chap="1">Bab 1: Peta Mundur</button>
+        <button type="button" class="chap-tab" data-chap="2">Bab 2: Skedul B-4</button>
+        <button type="button" class="chap-tab" data-chap="3">Bab 3: Uji Cutoff</button>
+        <button type="button" class="chap-tab" data-chap="4">Bab 4: Konfirmasi SA 505</button>
+        <button type="button" class="chap-tab" data-chap="5">Bab 5: Sidang A-3 &amp; Ujian</button>
+      </div>
+      <div class="page-indicator">
+        <span id="pageIndicatorText">Bab 1 dari 5 • Hal. 1–2</span>
+      </div>
+    </nav>
+
+    <div class="book-viewport">
+      <div class="book-cover-frame" id="bookCoverFrame">
+        <div class="book-spread" id="bookSpread">
+          <div class="spine-crease" aria-hidden="true"></div>
+          <div class="flip-leaf" id="flipLeaf" aria-hidden="true"></div>
+
+          <!-- ==================== BAB 1 ==================== -->
+          <section class="spread-section page-left active-spread" data-chapter="1" aria-label="Bab 1 Halaman Kiri: Teori">
+            <div class="page-running-head">
+              <span>Bab 01 • Pembingkaian Teori</span> <span>Hal. 01</span>
+            </div>
+            <h2>Teka-Teki Sofia Garza &amp; Peta Audit Mundur</h2>
+            <p class="lead-sub">Mengapa 200 konfirmasi negatif justru menyesatkan saat sistem penjualan baru bermasalah?</p>
+            <div class="narrative-copy">
+              <p>Pada penugasan pertamanya, <strong>Sofia Garza</strong> mendapati perusahaan ritel klien baru saja menerapkan sistem pemrosesan penjualan <em>real-time</em> yang dipenuhi salah saji. Meski pengendalian internal melemah, rencana awal tetap mengikuti tahun lalu: mengirim 200 konfirmasi negatif satu bulan sebelum tutup buku.</p>
+              <p>Dalam penugasan <strong>Hillsburg Hardware Co.</strong> (31/12/2023) oleh <strong>KAP Berger &amp; Anthony, CPAs</strong>, auditor tidak langsung memburu faktur acak. Kertas kerja pemeriksaan (KKP) disusun lewat <strong>Alur Kerja Audit Mundur (Backward Trail)</strong>: menelusuri angka dari Laporan Keuangan mundur ke Buku Besar, Buku Pembantu Piutang, Jurnal, hingga Dokumen Sumber.</p>
+            </div>
+            <div class="formula-card">
+              <div class="formula-title">Parameter Materialitas Hillsburg Hardware Co. (Fig. 8-6 &amp; 8-7)</div>
+              <div class="formula-body">
+                Overall Materiality = 6% × Laba Operasi ($7.370.000) = $442.000
+                <br />
+                Batas Aman (&lt;$221.000) • Zona Evaluasi ($221k–$442k) • PM Piutang Usaha = $265.000
+              </div>
+            </div>
+            <div class="margin-note">
+              <strong>Catatan Margin Senior (Fran Moore):</strong> Piutang usaha kotor Hillsburg per 31/12/2023 mencapai <strong>$20.196.800</strong> di seluruh <strong>258 pelanggan</strong> (37 akun &gt; $100.000). Akun kas (<bdi>1010</bdi>) menghubungkan siklus penjualan dengan siklus lain.
+            </div>
+            <div class="flap-widget" data-flap-id="1">
+              <div class="flap-header">
+                <span class="flap-badge">Prediksi lalu Ungkap • Miskonsepsi Umum</span>
+                <button type="button" class="flap-toggle-btn">Buka Lipatan</button>
+              </div>
+              <div class="flap-question">Miskonsepsi Sofia Garza: “Jika pengendalian internal siklus penjualan lemah, cukup perbanyak konfirmasi negatif di tanggal interim agar bukti audit langsung terpenuhi.” Setujukah Anda?</div>
+              <div class="flap-cover">Lipatan tertutup — prediksikan alasan auditnya sebelum membuka jawaban.</div>
+              <div class="flap-answer">
+                <strong>Keliru! (SA 505 / AU-C 505):</strong> Konfirmasi negatif <em>tidak boleh</em> dijadikan pengganti pengujian pengendalian yang lemah. Konfirmasi negatif hanya layak jika: (1) risiko salah saji material rendah &amp; pengendalian efektif, (2) banyak saldo kecil homogen, (3) ekspektasi pengecualian sangat rendah, dan (4) penerima tidak mengabaikannya. Pada kasus Garza, auditor wajib beralih ke <strong>konfirmasi positif pada akhir tahun</strong> dan memperluas pengujian substantif!
+              </div>
+            </div>
+          </section>
+
+          <section class="spread-section page-right active-spread" data-chapter="1" aria-label="Bab 1 Halaman Kanan: Model Pop-Up 3D">
+            <div class="page-running-head">
+              <span>Lab Pop-Up 3D • Backward Audit Trail</span> <span>Hal. 02</span>
+            </div>
+            <div class="popup-lab-box">
+              <div class="lab-title-row">
+                <h3>Menara 5 Lapisan Alur Audit Mundur Hillsburg</h3>
+                <span class="lab-hint">Klik Lapisan untuk Menelusuri</span>
+              </div>
+              <div class="tower-3d-stage" id="towerStage"></div>
+              <div class="tower-detail-box" id="towerDetailBox"></div>
+            </div>
+            <div class="kpi-grid-3">
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">Piutang Bruto 2023</div>
+                <div class="kpi-mini-val">$20.196.800</div>
+                <div class="kpi-mini-sub">+15,3% YoY (258 Akun)</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">PM Piutang Usaha</div>
+                <div class="kpi-mini-val">$265.000</div>
+                <div class="kpi-mini-sub">Overall Mat: $442.000</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">Hari Tagih (DSO)</div>
+                <div class="kpi-mini-val">48,09 hr</div>
+                <div class="kpi-mini-sub">2022: 47,96 hr</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== BAB 2 ==================== -->
+          <section class="spread-section page-left" data-chapter="2" aria-label="Bab 2 Halaman Kiri: Analitis dan B-4">
+            <div class="page-running-head">
+              <span>Bab 02 • Prosedur Analitis &amp; Valuasi</span> <span>Hal. 03</span>
+            </div>
+            <h2>Radar Analitis &amp; Skedul B-4 Cadangan Kerugian</h2>
+            <p class="lead-sub">Menilai tujuan Nilai Terealisasi (Realizable Value) dari Aged Trial Balance 258 pelanggan.</p>
+            <div class="narrative-copy">
+              <p>Pada <strong>Tabel 16-2 &amp; 16-3</strong>, auditor mendeteksi anomali penting: Penjualan bersih naik 9,0% ($143.086k), tetapi <strong>Cadangan Kerugian Piutang</strong> justru turun 5,4% dari $1.311k menjadi <strong>$1.240k</strong>. Rasio Cadangan terhadap Piutang menyusut ke <strong>6,1%</strong> (2021: 6,4%; 2022: 7,5%) padahal hari tagih tetap 48,09 hari dan akun &gt; $100k bertambah dari 32 menjadi 37.</p>
+              <p>Melalui <strong>Skedul B-4 (Fig. 16-4)</strong>, tim audit (disusun TW 1/8/24, disetujui SB 1/10/24) mengalikan saldo tiap kelompok umur di <em>Aged Trial Balance</em> dengan persentase tak tertagih historis untuk menguji kecukupan saldo $1.240.000.</p>
+            </div>
+            <div class="formula-card">
+              <div class="formula-title">Formula Estimasi Penyisihan Skedul B-4 (SA 540)</div>
+              <div class="formula-body">
+                Estimasi Wajib = (0–30 × 3%) + (31–60 × 6%) + (61–90 × 15%) + (91–120 × 25%) + (&gt;120 × 40%)
+                <br />
+                Selisih Kurang = Estimasi Wajib ($1.334.789) − Tercatat TB ($1.240.000) = $94.789 (~$95.000)
+              </div>
+            </div>
+            <div class="margin-note">
+              <strong>Titik Kritis Akun Menunggak:</strong> <em>Brown and Phillips</em> (<bdi>01270</bdi>) menunggak <strong>$60.000</strong> pada 91–120 hari, sedangkan <em>Christopher Plumbing</em> (<bdi>01301</bdi>) menunggak <strong>$15.789</strong> di atas 120 hari—keduanya wajib dicek pelunasan pasca-neraca dan berkas kreditnya.
+            </div>
+            <div class="flap-widget" data-flap-id="2">
+              <div class="flap-header">
+                <span class="flap-badge">Prediksi lalu Ungkap • Keputusan Materialitas</span>
+                <button type="button" class="flap-toggle-btn">Buka Lipatan</button>
+              </div>
+              <div class="flap-question">Selisih kurang penyisihan B-4 sebesar $94.789 masih berada jauh di bawah Performance Materiality ($265.000). Apakah auditor langsung mengabaikannya dan tidak mencatatnya?</div>
+              <div class="flap-cover">Lipatan tertutup — pikirkan aturan agregasi salah saji (SA 450).</div>
+              <div class="flap-answer">
+                <strong>Tidak Boleh Diabaikan!</strong> Meski $94.789 &lt; PM $265.000 secara individual, temuan ini tetap wajib dicatat ke <strong>Schedule A-3 (Summary of Possible Misstatements)</strong> sebesar <strong>$95.000</strong> sebagai kategori estimasi [EA] untuk diagregasi dengan salah saji siklus lain agar total dampak gabungan terhadap laporan keuangan tidak melampaui Overall Materiality ($442.000).
+              </div>
+            </div>
+          </section>
+
+          <section class="spread-section page-right" data-chapter="2" aria-label="Bab 2 Halaman Kanan: Simulasi Skedul B-4">
+            <div class="page-running-head">
+              <span>Lab Pop-Up 3D • Simulator Skedul B-4</span> <span>Hal. 04</span>
+            </div>
+            <div class="popup-lab-box">
+              <div class="lab-title-row">
+                <h3>Model Pilar 3D Aging &amp; Estimasi Cadangan B-4</h3>
+                <button type="button" class="subtab-btn" id="btnResetB4">Reset KKP B-4</button>
+              </div>
+              <div class="pillars-stage" id="b4PillarsStage" aria-label="Grafik Pilar Estimasi Cadangan per Kategori Umur"></div>
+              <div class="slider-controls" id="b4SlidersStage"></div>
+            </div>
+            <div class="kpi-grid-3">
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">Estimasi Cadangan Wajib</div>
+                <div class="kpi-mini-val" id="b4TotalEst">$1.334.789</div>
+                <div class="kpi-mini-sub" id="b4PctGross">6,61% dari $20.196.800</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">Selisih vs TB ($1.240.000)</div>
+                <div class="kpi-mini-val" id="b4Variance">$94.789</div>
+                <div class="kpi-mini-sub" id="b4StatusSub">Understated (&lt; PM $265k) &rarr; A-3</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">Dampak ke EBT ($5.681k)</div>
+                <div class="kpi-mini-val" id="b4EbtImpact">-$94.789</div>
+                <div class="kpi-mini-sub">Laba sebelum pajak terlalu tinggi</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== BAB 3 ==================== -->
+          <section class="spread-section page-left" data-chapter="3" aria-label="Bab 3 Halaman Kiri: Uji Pisah Batas">
+            <div class="page-running-head">
+              <span>Bab 03 • Uji Pisah Batas (Cutoff)</span> <span>Hal. 05</span>
+            </div>
+            <h2>Inspeksi Pisah Batas: Hillsburg C-8 &amp; Makoto Auto Parts</h2>
+            <p class="lead-sub">Memverifikasi tanggal pengiriman aktual pada Bill of Lading terhadap jurnal penjualan.</p>
+            <div class="narrative-copy">
+              <p>Salah saji <em>cutoff</em> terjadi ketika transaksi akhir tahun dicatat pada periode akuntansi yang salah—sering kali untuk memoles target penjualan. Pada audit <strong>Hillsburg Hardware Co.</strong>, penelusuran jurnal penjualan Desember 2023 mengungkap <strong>Temuan C-8</strong>: faktur <strong>INV-9480</strong> kepada <strong>Zephyr Plastics</strong> senilai <strong>$60.000</strong> dicatat pada 30 Desember 2023, padahal barang baru dikirim via <strong>BL-9502 pada 3 Januari 2024</strong>! Sebaliknya, <strong>INV-9481</strong> ($59.576) kepada Travelers Equipment dikirim tepat 31 Desember 2023 (valid).</p>
+              <p>Prinsip yang sama diuji dalam <strong>Kasus Makoto Auto Parts (Soal 16-29)</strong> untuk tahun buku berakhir <strong>31 Agustus 2023</strong>. Dokumen pengiriman bernomor urut terakhir yang keluar pada 31 Agustus 2023 adalah <strong>#2167</strong>.</p>
+            </div>
+            <div class="formula-card">
+              <div class="formula-title">Kaidah Pisah Batas Dokumen Pengiriman Makoto Auto Parts</div>
+              <div class="formula-body">
+                No. Dokumen Kirim &le; 2167 &rarr; Penjualan Valid Agustus 2023
+                <br />
+                No. Dokumen Kirim &ge; 2168 &rarr; Penjualan Periode September 2023 (Dikeluarkan dari Agustus)
+              </div>
+            </div>
+            <div class="margin-note">
+              <strong>Peringatan Pengendalian Kas Hillsburg:</strong> Selain <em>cutoff</em> penjualan, uji <em>prelisting</em> kas (D1) mendapati setoran <strong>CR-1103</strong> dari Beekman Bearings ($45.000, tgl 27/12) tertunda disetor hingga 29/12 tanpa verifikasi internal—rawan <em>lapping</em>.
+            </div>
+            <div class="flap-widget" data-flap-id="3">
+              <div class="flap-header">
+                <span class="flap-badge">Prediksi lalu Ungkap • Arah Salah Saji</span>
+                <button type="button" class="flap-toggle-btn">Buka Lipatan</button>
+              </div>
+              <div class="flap-question">Pada Makoto Auto Parts, terdapat 2 faktur terlambat dicatat (understatement) dan 2 faktur terlalu dini dicatat (overstatement). Apakah dampaknya otomatis saling menihilkan?</div>
+              <div class="flap-cover">Lipatan tertutup — hitung selisih bruto vs neto terlebih dahulu.</div>
+              <div class="flap-answer">
+                <strong>Tidak!</strong> Dua faktur terlambat (Doc #2163 = $2.541,31 &amp; #2167 = $106,39) berjumlah <strong>+$2.647,70</strong>, sedangkan dua faktur terlalu dini (Doc #2168 = $1.620,22 &amp; #2169 = $4.214,30) berjumlah <strong>-$5.834,52</strong>. Dampak netonya adalah <strong>Overstated $3.186,82</strong> (AJE: Dr. Sales $3.186,82 / Cr. A/R $3.186,82) dengan penyimpangan bruto $8.482,22 yang menunjukkan lemahnya kontrol pisah batas!
+              </div>
+            </div>
+          </section>
+
+          <section class="spread-section page-right" data-chapter="3" aria-label="Bab 3 Halaman Kanan: Meja Cutoff 3D">
+            <div class="page-running-head">
+              <span>Lab Pop-Up 3D • Meja Uji Pisah Batas</span> <span>Hal. 06</span>
+            </div>
+            <div class="popup-lab-box">
+              <div class="lab-title-row">
+                <h3>Inspektor Jurnal Penjualan &amp; Bill of Lading</h3>
+                <div class="subtab-bar">
+                  <button type="button" class="subtab-btn active" data-cutoff-tab="hillsburg">Hillsburg C-8</button>
+                  <button type="button" class="subtab-btn" data-cutoff-tab="makoto">Makoto (16-29)</button>
+                </div>
+              </div>
+
+              <!-- Subpanel Hillsburg -->
+              <div id="cutoffPanelHillsburg">
+                <div class="audit-table-wrap">
+                  <table class="audit-tbl">
+                    <thead>
+                      <tr>
+                        <th>Faktur / Pelanggan</th>
+                        <th>Tgl Jurnal</th>
+                        <th>Tgl Kirim (BL)</th>
+                        <th>Nilai</th>
+                        <th>Status Audit</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>INV-8910</strong><br />Atwater Brothers</td>
+                        <td>2023-12-26</td>
+                        <td>2023-12-26<br /><small>BL-8910</small></td>
+                        <td>$210.389</td>
+                        <td><span class="badge-ok">Valid &amp; Cocok C-1</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>INV-9480</strong><br />Zephyr Plastics</td>
+                        <td>2023-12-30</td>
+                        <td>2024-01-03<br /><small>BL-9502</small></td>
+                        <td>$60.000</td>
+                        <td><span class="badge-warn">Temuan C-8: Overstated</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>INV-9481</strong><br />Travelers Equipment</td>
+                        <td>2023-12-31</td>
+                        <td>2023-12-31<br /><small>BL-9481</small></td>
+                        <td>$59.576</td>
+                        <td><span class="badge-ok">Valid Cutoff 31/12</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="aje-box" style="margin-top: 10px;">
+                  <strong>Usulan Jurnal Penyesuaian (Schedule C-8):</strong><br />
+                  <span class="aje-code">Dr. Sales $60.000 &nbsp;/&nbsp; Cr. Accounts Receivable (Zephyr Plastics) $60.000</span><br />
+                  <small>Catatan: Mengingat sistem persediaan perpetual Hillsburg, HPP &amp; Persediaan terkait barang dalam perjalanan/gudang juga harus dikembalikan.</small>
+                </div>
+              </div>
+
+              <!-- Subpanel Makoto -->
+              <div id="cutoffPanelMakoto" style="display: none;">
+                <div class="audit-table-wrap">
+                  <table class="audit-tbl">
+                    <thead>
+                      <tr>
+                        <th>Dok. Kirim</th>
+                        <th>Faktur</th>
+                        <th>Tgl Jurnal</th>
+                        <th>Nilai</th>
+                        <th>Koreksi Ags</th>
+                        <th>Klasifikasi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>#2163</strong></td>
+                        <td>INV-4410</td>
+                        <td>02 Sep 2023</td>
+                        <td>$2.541,31</td>
+                        <td>+$2.541,31</td>
+                        <td><span class="badge-warn">Understated Ags</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>#2166</strong></td>
+                        <td>INV-4408</td>
+                        <td>31 Ags 2023</td>
+                        <td>$3.890,00</td>
+                        <td>$0,00</td>
+                        <td><span class="badge-ok">Valid Agustus</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>#2167</strong></td>
+                        <td>INV-4412</td>
+                        <td>01 Sep 2023</td>
+                        <td>$106,39</td>
+                        <td>+$106,39</td>
+                        <td><span class="badge-warn">Understated Ags</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>#2168</strong></td>
+                        <td>INV-4409</td>
+                        <td>31 Ags 2023</td>
+                        <td>$1.620,22</td>
+                        <td>-$1.620,22</td>
+                        <td><span class="badge-warn">Overstated Ags</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>#2169</strong></td>
+                        <td>INV-4411</td>
+                        <td>31 Ags 2023</td>
+                        <td>$4.214,30</td>
+                        <td>-$4.214,30</td>
+                        <td><span class="badge-warn">Overstated Ags</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="aje-box" style="margin-top: 10px;">
+                  <strong>AJE Neto Makoto Auto Parts (31 Ags 2023):</strong><br />
+                  <span class="aje-code">Dr. Sales $3.186,82 &nbsp;/&nbsp; Cr. Accounts Receivable $3.186,82</span><br />
+                  <small>Selisih bruto: $8.482,22 | Batas dokumen terakhir 31 Agustus = #2167.</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-grid-2">
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">Total Koreksi Neto</div>
+                <div class="kpi-mini-val" id="cutoffKpiNet">-$60.000</div>
+                <div class="kpi-mini-sub" id="cutoffKpiDesc">Overstated Penjualan &amp; A/R</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">Rujukan KKP / Soal</div>
+                <div class="kpi-mini-val" id="cutoffKpiRef">C-8</div>
+                <div class="kpi-mini-sub" id="cutoffKpiSub">Masuk Schedule A-3</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== BAB 4 ==================== -->
+          <section class="spread-section page-left" data-chapter="4" aria-label="Bab 4 Halaman Kiri: Konfirmasi SA 505">
+            <div class="page-running-head">
+              <span>Bab 04 • Konfirmasi Eksternal SA 505</span> <span>Hal. 07</span>
+            </div>
+            <h2>Laboratorium Konfirmasi: Chicago Co. &amp; Reliable Service</h2>
+            <p class="lead-sub">Membedakan selisih waktu normal, indikasi kecurangan, dan bukti alternatif yang cacat.</p>
+            <div class="narrative-copy">
+              <p>Konfirmasi piutang usaha terutama menguji tujuan <strong>Keberadaan (Existence)</strong>, <strong>Keakuratan (Accuracy)</strong>, dan <strong>Pisah Batas (Cutoff)</strong>. Pada Hillsburg, auditor mengirim <strong>Konfirmasi Positif (Schedule C-1, Fig. 16-5)</strong> untuk seluruh 37 akun di atas $100.000 (seperti <em>Atwater Brothers</em> $210.389) plus sampel statistik sisanya.</p>
+              <p>Namun respons pelanggan jarang bersih seluruhnya. Dalam kasus <strong>Chicago Company (Soal 16-34)</strong>, dari 50 sampel ($650.725 dari total $956.750), 10 respons bermasalah harus dipilah antara <em>timing difference</em> wajar (pembayaran 5 Jan), salah saji <em>cutoff</em>/konsinyasi ASC 606, hingga sinyal <strong>lapping</strong> (pelanggan sudah bayar 13 Des tapi saldo masih menggantung di 31 Des).</p>
+            </div>
+            <div class="formula-card">
+              <div class="formula-title">9 Tujuan Audit Terkait Saldo Piutang (Arens Ed. 18, Ch. 16)</div>
+              <div class="formula-body">Detail Tie-In • Existence • Completeness • Accuracy • Classification • Cutoff • Realizable Value • Rights • Presentation</div>
+            </div>
+            <div class="margin-note">
+              <strong>Aturan Emas Bukti Eksternal (SA 500):</strong> Bukti yang berasal dari pihak ketiga independen (surat konfirmasi, rekening koran bank, <em>Bill of Lading</em> berstempel kurir) jauh lebih andal dibanding catatan internal <em>A/R database</em> klien.
+            </div>
+            <div class="flap-widget" data-flap-id="4">
+              <div class="flap-header">
+                <span class="flap-badge">Prediksi lalu Ungkap • Kasus Reliable Service (16-36)</span>
+                <button type="button" class="flap-toggle-btn">Buka Lipatan</button>
+              </div>
+              <div class="flap-question">Untuk 2 non-respons di Reliable Service Co. (#9 Jolene Milling $3.621 &amp; #26 Rosenthal Repair $2.500), asisten auditor memeriksa penerimaan kas Januari–Februari hanya dari A/R Database internal. Apakah senior auditor menyetujuinya?</div>
+              <div class="flap-cover">Lipatan tertutup — evaluasi keandalan sumber bukti asisten.</div>
+              <div class="flap-answer">
+                <strong>Ditolak Auditor Senior!</strong> Memeriksa <em>A/R Database</em> semata tidak membuktikan kas benar-benar masuk ke bank atau barang benar-benar dikirim sebelum 31 Desember. Untuk prosedur alternatif yang sah, auditor wajib memeriksa <strong>remittance advice + rekening koran bank</strong> (untuk kas) dan <strong>dokumen pengiriman / Bill of Lading</strong> (khususnya Rosenthal yang hanya diverifikasi 1 faktur tanpa BL dan masih bersisa $2.000).
+              </div>
+            </div>
+          </section>
+
+          <section class="spread-section page-right" data-chapter="4" aria-label="Bab 4 Halaman Kanan: Laci Berkas Konfirmasi">
+            <div class="page-running-head">
+              <span>Lab Pop-Up 3D • Diagnostik Respons Konfirmasi</span> <span>Hal. 08</span>
+            </div>
+            <div class="popup-lab-box">
+              <div class="lab-title-row">
+                <h3>Laci Pemeriksaan Konfirmasi Chicago &amp; Reliable</h3>
+                <span class="lab-hint" id="diagCounterTag">Terdiagnosa: 0 / 6 Berkas</span>
+              </div>
+              <div class="diag-drawer">
+                <div>
+                  <select class="diag-select" id="confCaseSelect" aria-label="Pilih Berkas Konfirmasi">
+                    <option value="chi3">Chicago #3 — Pelanggan Bayar 5 Jan 2023 ($7.750)</option>
+                    <option value="chi4">Chicago #4 — Pelanggan Bayar 13 Des 2022 ($2.975)</option>
+                    <option value="chi7">Chicago #7 — Surat Kembali Kantor Pos (Undeliverable)</option>
+                    <option value="chi9">Chicago #9 — Barang Konsinyasi Hak Retur Penuh</option>
+                    <option value="chi10">Chicago #10 — Memo Kredit 5 Des Belum Dicatat ($440)</option>
+                    <option value="rel9">Reliable #9 &amp; #26 — Prosedur Alternatif Asisten ($3.621 &amp; $2.500)</option>
+                  </select>
+                </div>
+                <div class="case-dossier-card" id="confDossierDetail"></div>
+                <div>
+                  <select class="diag-select" id="confDiagSelect" aria-label="Pilih Diagnosis Auditor Senior">
+                    <option value="">-- Pilih diagnosis auditor senior --</option>
+                    <option value="timing">Timing Difference Normal — Cocokkan ke Rekening Koran Jan (Saldo 31/12 Valid)</option>
+                    <option value="lapping">Indikasi Lapping / Pencurian Kas — Audit Prelisting Kas, Slip Setoran &amp; Bank Des</option>
+                    <option value="fictitious">Risiko Pelanggan Fiktif (Sham Sales) — Verifikasi Alamat Independen &amp; BL</option>
+                    <option value="asc606">Salah Saji Pengakuan Pendapatan (ASC 606) — Balikkan Penjualan &amp; Piutang Konsinyasi</option>
+                    <option value="unrecorded_cr">Completeness Retur / Overstated $440 — Periksa Berkas Memo Kredit &amp; Penerimaan</option>
+                    <option value="rejected_alt">Prosedur Tidak Memadai (Ditolak Senior) — Wajib Cek Rekening Koran &amp; Bill of Lading</option>
+                  </select>
+                </div>
+                <div class="diag-feedback" id="confFeedbackBox"></div>
+              </div>
+            </div>
+
+            <div class="audit-table-wrap">
+              <table class="audit-tbl">
+                <thead>
+                  <tr>
+                    <th>Berkas</th>
+                    <th>Nilai</th>
+                    <th>Risiko Utama</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Chicago #2 (Bayar 28 Des)</td>
+                    <td>$1.050</td>
+                    <td>Cutoff Kas / Lapping</td>
+                    <td><span class="badge-warn">Investigasi</span></td>
+                  </tr>
+                  <tr>
+                    <td>Chicago #5 (Faktur 30 Des)</td>
+                    <td>$11.550</td>
+                    <td>FOB Shipping vs Dest.</td>
+                    <td><span class="badge-ok">Cek BL</span></td>
+                  </tr>
+                  <tr>
+                    <td>Chicago #6 (Uang Muka Nov)</td>
+                    <td>$2.500</td>
+                    <td>Liabilitas Kontrak</td>
+                    <td><span class="badge-warn">Salah Posting</span></td>
+                  </tr>
+                  <tr>
+                    <td>Chicago #8 (Sengketa Tagih)</td>
+                    <td>$12.525</td>
+                    <td>Accuracy / Harga</td>
+                    <td><span class="badge-ok">Cek Kontrak</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ==================== BAB 5 ==================== -->
+          <section class="spread-section page-left" data-chapter="5" aria-label="Bab 5 Halaman Kiri: Schedule A-3 dan Evidence Planning">
+            <div class="page-running-head">
+              <span>Bab 05 • Penyelesaian &amp; Pelaporan</span> <span>Hal. 09</span>
+            </div>
+            <h2>Sidang Akhir Schedule A-3 &amp; Matriks Perencanaan Bukti</h2>
+            <p class="lead-sub">Mengagregasi seluruh temuan salah saji Hillsburg Hardware Co. terhadap batas materialitas.</p>
+            <div class="narrative-copy">
+              <p>Pada Tahap 5 alur kerja mundur, seluruh temuan yang belum dikoreksi klien dikumpulkan ke <strong>Schedule A-3 (Summary of Possible Misstatements — Fig. 24-6)</strong>. Dari siklus penjualan &amp; penagihan masuk dua pos: <strong>B-4 Penyisihan ($95.000)</strong> dan <strong>C-8 Pisah Batas ($60.000)</strong>. Bersama temuan siklus lain (D-2 Persediaan $120.000, H-7/2 Utang Tak Tercatat $285.000, V-10 Kapitalisasi Perbaikan $90.000), dampak neto ke Laba Sebelum Pajak adalah <strong>($75.000)</strong>, sedangkan ke Aset Lancar <strong>($185.000)</strong>.</p>
+              <p>Karena semua pos di bawah Overall Materiality ($442.000), auditor mendiskusikan penyesuaian yang diusulkan dengan komite audit dan memfinalisasi <strong>Evidence-Planning Worksheet (Fig. 16-7)</strong>.</p>
+            </div>
+            <div class="audit-table-wrap">
+              <table class="audit-tbl">
+                <thead>
+                  <tr>
+                    <th>Ref</th>
+                    <th>Ikhtisar Salah Saji (Fig. 24-6)</th>
+                    <th>Total</th>
+                    <th>Dampak EBT</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>B-4</strong></td>
+                    <td>Cadangan piutang kurang saji [EA]</td>
+                    <td>$95.000</td>
+                    <td>$95.000</td>
+                  </tr>
+                  <tr>
+                    <td><strong>C-8</strong></td>
+                    <td>Salah saji pisah batas A/R &amp; Sales [P]</td>
+                    <td>$60.000</td>
+                    <td>($60.000)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>D-2</strong></td>
+                    <td>Selisih fisik vs buku persediaan [A]</td>
+                    <td>$120.000</td>
+                    <td>($120.000)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>H-7/2</strong></td>
+                    <td>Utang usaha tidak tercatat [P]</td>
+                    <td>$285.000</td>
+                    <td>$100.000</td>
+                  </tr>
+                  <tr>
+                    <td><strong>V-10</strong></td>
+                    <td>Beban perbaikan seharusnya dikapitalisasi [A]</td>
+                    <td>$90.000</td>
+                    <td>($90.000)</td>
+                  </tr>
+                  <tr style="background: rgba(30, 58, 95, 0.06); font-weight: 700;">
+                    <td colspan="2">Dampak Neto Keseluruhan (vs OM $442.000)</td>
+                    <td>Aset Lancar ($185k)</td>
+                    <td>($75.000)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="flap-widget" data-flap-id="5">
+              <div class="flap-header">
+                <span class="flap-badge">Prediksi lalu Ungkap • Audit Checks</span>
+                <button type="button" class="flap-toggle-btn">Buka Lipatan</button>
+              </div>
+              <div class="flap-question">Mengapa di Schedule A-3, B-4 ($95.000) bernilai positif pada kolom Laba Sebelum Pajak sementara C-8 ($60.000) bernilai negatif dalam kurung?</div>
+              <div class="flap-cover">Lipatan tertutup — lihat tanda overstatement vs understatement pada judul Fig. 24-6.</div>
+              <div class="flap-answer">
+                <strong>Konvensi Fig. 24-6:</strong> Angka tanpa kurung berarti <em>Overstatement</em> (lebih saji), sedangkan angka dalam kurung berarti <em>Understatement</em> (kurang saji). Karena cadangan kurang dicatat, laba terlalu tinggi (<em>overstated</em>) +$95.000. Pada C-8 versi Fig. 24-6, salah saji cutoff berarah kurang saji EBT ($60.000), dan secara neto seluruh temuan menghasilkan ($75.000) di bawah batas aman $221.000.
+              </div>
+            </div>
+          </section>
+
+          <section class="spread-section page-right" data-chapter="5" aria-label="Bab 5 Halaman Kanan: Arena Tantangan Berskor">
+            <div class="page-running-head">
+              <span>Lab Pop-Up 3D • Tantangan Auditor Senior</span> <span>Hal. 10</span>
+            </div>
+            <div class="popup-lab-box">
+              <div class="lab-title-row">
+                <h3>Ujian Praktikum Bab 16 (8 Kasus Terintegrasi)</h3>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="lab-hint" id="quizScoreBadge">Skor: 0 / 8</span>
+                  <span id="quizStarsBadge" aria-label="Peringkat Bintang" style="font-size: 14px; color: var(--accent-gold);">&#9734;&#9734;&#9734;</span>
+                </div>
+              </div>
+              <div class="quiz-card">
+                <div class="kpi-mini-label" id="quizProgressLabel">Pertanyaan 1 dari 8</div>
+                <p class="quiz-q-text" id="quizQuestionText"></p>
+                <div class="quiz-options" id="quizOptionsBox"></div>
+                <div class="quiz-explain" id="quizExplainBox"></div>
+                <div class="quiz-nav-row">
+                  <button type="button" class="subtab-btn" id="btnQuizPrev">&larr; Soal Sebelumnya</button>
+                  <button type="button" class="subtab-btn" id="btnQuizReset">Ulangi Ujian</button>
+                  <button type="button" class="subtab-btn active" id="btnQuizNext">Soal Berikutnya &rarr;</button>
+                </div>
+              </div>
+            </div>
+            <div class="kpi-grid-2">
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">Progres Terjawab</div>
+                <div class="kpi-mini-val" id="kpiQuizAnswered">0 / 8</div>
+                <div class="kpi-mini-sub">Selesaikan 8 soal untuk meraih 3 bintang</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-mini-label">Ketuntasan Flap</div>
+                <div class="kpi-mini-val" id="kpiFlapCount">0 / 5</div>
+                <div class="kpi-mini-sub">Prediksi lalu Ungkap</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-turn-bar">
+      <button type="button" class="turn-btn" id="btnPrevSpread" disabled>&larr; Halaman Sebelumnya</button>
+      <div class="keyboard-hint">Gunakan tombol panah kiri/kanan pada papan ketik atau usap layar untuk membalik halaman.</div>
+      <button type="button" class="turn-btn" id="btnNextSpread">Halaman Berikutnya &rarr;</button>
+    </div>
+  </main>
+
+  <footer class="studio-footer">
+    <span>Disusun dari: Kertas Kerja Pemeriksaan (KKP) Hillsburg Hardware Co. 31/12/2023 (KAP Berger &amp; Anthony, CPAs) &amp; Workbook Audit Mundur Bab 16.</span>
+    <span>Rujukan Akademik: Arens, Elder, Beasley &amp; Hogan — Auditing and Assurance Services: An Integrated Approach, Edisi ke-18 (Bab 16).</span>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. DATA MODEL: 5 LAPISAN BACKWARD AUDIT TRAIL (BAB 1)
+       ========================================================================== */
+    const TOWER_LAYERS = [
+      {
+        id: 1,
+        tag: "Tahap 1 • Laporan Keuangan (Neraca & Laba Rugi)",
+        wp: "FS / Fig. 8-6",
+        detail:
+          "<strong>Tahap 1 — Laporan Keuangan:</strong> Penjualan bruto 2023 naik 9,0% menjadi <strong>$144.328k</strong>, namun Piutang Usaha melonjak 15,3% ke <strong>$20.197k</strong> dan rasio Cadangan/Piutang turun dari <strong>7,5%</strong> (2022) ke <strong>6,1%</strong> (2023). Indikasi awal selisih cadangan ~<strong>$60.000</strong>."
+      },
+      {
+        id: 2,
+        tag: "Tahap 2 • Buku Besar & Neraca Saldo (Lead Schedule)",
+        wp: "Schedule A-1",
+        detail:
+          "<strong>Tahap 2 — Buku Besar &amp; Neraca Saldo:</strong> Mencocokkan saldo akun kontrol Piutang Usaha (#1200) sebesar <strong>$20.196.800</strong> dan Penyisihan Piutang (#1210) sebesar <strong>$1.240.000</strong> ke <em>Working Trial Balance</em> KAP Berger &amp; Anthony."
+      },
+      {
+        id: 3,
+        tag: "Tahap 3 • Buku Pembantu Piutang & Aged Trial Balance",
+        wp: "Schedule B-4",
+        detail:
+          "<strong>Tahap 3 — Aged Trial Balance (258 Pelanggan):</strong> Menguji akurasi pengelompokan umur piutang (37 akun &gt; $100.000) dan menghitung ulang penyisihan wajib sebesar <strong>$1.334.789</strong>, mengungkap kurang saji <strong>$94.789</strong>."
+      },
+      {
+        id: 4,
+        tag: "Tahap 4 • Jurnal Penjualan & Uji Pisah Batas Akhir Tahun",
+        wp: "Schedule C-1 & C-8",
+        detail:
+          "<strong>Tahap 4 — Jurnal &amp; Konfirmasi Eksternal:</strong> Mengirim konfirmasi positif untuk seluruh 37 akun &gt; $100k dan menguji <em>cutoff</em> akhir Desember, menemukan <strong>INV-9480 ($60.000)</strong> dicatat 30 Des padahal dikirim 3 Jan 2024."
+      },
+      {
+        id: 5,
+        tag: "Tahap 5 • Dokumen Sumber (Faktur, Bill of Lading, PO)",
+        wp: "Vouching Trail",
+        detail:
+          "<strong>Tahap 5 — Dokumen Sumber:</strong> Melakukan <em>vouching</em> dari Jurnal Penjualan kembali ke Faktur Penjualan, <em>Bill of Lading</em> bertanda tangan ekspedisi, dan Pesanan Pelanggan untuk memverifikasi asersi <strong>Occurrence</strong> dan <strong>Cutoff</strong>."
+      }
+    ];
+
+    /* ==========================================================================
+       2. DATA MODEL: SIMULATOR SKEDUL B-4 (BAB 2)
+       ========================================================================== */
+    const B4_BUCKETS = [
+      { label: "0–30 hr", balance: 14216667, defaultPct: 3, warn: false },
+      { label: "31–60 hr", balance: 2870000, defaultPct: 6, warn: false },
+      { label: "61–90 hr", balance: 1408667, defaultPct: 15, warn: false },
+      { label: "91–120 hr", balance: 1038800, defaultPct: 25, warn: true },
+      { label: ">120 hr", balance: 662666, defaultPct: 40, warn: true }
+    ];
+    const B4_RECORDED_ALLOWANCE = 1240000;
+    const B4_GROSS_AR = 20196800;
+
+    /* ==========================================================================
+       3. DATA MODEL: DIAGNOSTIK KONFIRMASI (BAB 4)
+       ========================================================================== */
+    const CONF_CASES = {
+      chi3: {
+        dossier:
+          "<strong>Chicago #3 ($7.750):</strong> Pelanggan membalas konfirmasi dengan catatan: <em>“Saldo $7.750 benar per 31 Des 2022, dan telah kami lunasi dengan cek tgl 5 Jan 2023.”</em>",
+        expected: "timing",
+        okMsg:
+          "Tepat! Ini adalah Timing Difference normal. Piutang memang eksis per 31 Des 2022. Auditor cukup memverifikasi cek masuk pada rekening koran Januari 2023.",
+        errMsg:
+          "Kurang tepat. Pelanggan mengakui utang per 31 Des dan baru membayar di Januari. Cek kembali pilihan Timing Difference."
+      },
+      chi4: {
+        dossier:
+          "<strong>Chicago #4 ($2.975):</strong> Pelanggan melampirkan bukti transfer tertanggal <strong>13 Des 2022</strong>, namun buku pembantu Chicago Co. masih mencatat saldo terutang per 31 Des 2022.",
+        expected: "lapping",
+        okMsg:
+          "Tepat! Pembayaran diterima klien jauh sebelum tutup buku tetapi belum dikreditkan ke akun pelanggan—indikasi kuat lapping atau pencurian penerimaan kas.",
+        errMsg:
+          "Perhatikan tanggal pembayaran (13 Des 2022, sebelum tutup buku). Mengapa kas yang masuk di pertengahan Desember belum mengurangi saldo piutang?"
+      },
+      chi7: {
+        dossier:
+          "<strong>Chicago #7 ($4.820):</strong> Amplop konfirmasi positif dikembalikan oleh Kantor Pos dengan cap <em>“Address Unknown / Undeliverable”</em>.",
+        expected: "fictitious",
+        okMsg:
+          "Tepat! Konfirmasi yang kembali tak beralamat adalah bendera merah pelanggan fiktif (sham sales). Auditor wajib memverifikasi registrasi bisnis & dokumen pengiriman.",
+        errMsg:
+          "Surat tidak terkirim mengindikasikan kemungkinan pelanggan fiktif. Pilih prosedur verifikasi keberadaan pelanggan."
+      },
+      chi9: {
+        dossier:
+          "<strong>Chicago #9 ($14.200):</strong> Distributor membalas: <em>“Barang ini adalah titipan konsinyasi; kami hanya membayar jika terjual dan berhak mengembalikan seluruhnya kapan saja.”</em>",
+        expected: "asc606",
+        okMsg:
+          "Tepat! Berdasarkan ASC 606 / PSAK 72, pengendalian barang konsinyasi belum berpindah sehingga penjualan dan piutang harus dibalikkan.",
+        errMsg:
+          "Barang konsinyasi bukan penjualan final sampai terjual ke pihak akhir. Pilih diagnosis pelanggaran ASC 606."
+      },
+      chi10: {
+        dossier:
+          "<strong>Chicago #10 ($440):</strong> Pelanggan mengembalikan barang rusak pada awal Desember dan menerima Memo Kredit tertanggal 5 Des 2022, tetapi belum diposting.",
+        expected: "unrecorded_cr",
+        okMsg:
+          "Tepat! Retur penjualan yang sah sebelum akhir tahun belum dicatat (completeness retur), menyebabkan piutang lebih saji $440.",
+        errMsg:
+          "Memo kredit tertanggal 5 Des belum diposting. Pilih diagnosis terkait kelengkapan memo kredit retur."
+      },
+      rel9: {
+        dossier:
+          "<strong>Reliable #9 ($3.621) &amp; #26 ($2.500):</strong> Non-respons konfirmasi. Asisten hanya mengecek pelunasan pada <em>A/R Database</em> internal klien tanpa cek rekening koran maupun <em>Bill of Lading</em>.",
+        expected: "rejected_alt",
+        okMsg:
+          "Tepat! Senior auditor menolak kertas kerja asisten karena A/R Database adalah bukti internal yang lemah; wajib diperiksa rekening koran & Bill of Lading.",
+        errMsg:
+          "Catatan internal A/R Database tidak cukup untuk prosedur alternatif konfirmasi. Pilih diagnosis penolakan prosedur."
+      }
+    };
+
+    /* ==========================================================================
+       4. DATA MODEL: 8 SOAL UJIAN PRAKTIKUM BAB 16 (BAB 5)
+       ========================================================================== */
+    const QUIZ_QUESTIONS = [
+      {
+        q: "1. Mengapa rencana Sofia Garza mengirim 200 konfirmasi negatif di tanggal interim ditolak dalam standar audit (SA 505)?",
+        options: [
+          "Karena pengendalian internal sistem penjualan baru lemah dan risiko salah saji tinggi",
+          "Karena konfirmasi negatif hanya boleh dikirim setelah laporan audit terbit",
+          "Karena konfirmasi negatif dilarang untuk seluruh perusahaan ritel"
+        ],
+        answer: 0,
+        explain:
+          "SA 505 mensyaratkan risiko salah saji material rendah dan pengendalian internal efektif sebagai syarat utama penggunaan konfirmasi negatif."
+      },
+      {
+        q: "2. Dalam Alur Audit Mundur Hillsburg Hardware Co., berapa besar Performance Materiality untuk akun Piutang Usaha?",
+        options: ["$442.000", "$265.000", "$221.000"],
+        answer: 1,
+        explain:
+          "Overall Materiality Hillsburg adalah $442.000 (6% x laba operasi), sedangkan Performance Materiality Piutang Usaha ditetapkan sebesar $265.000."
+      },
+      {
+        q: "3. Pada Skedul B-4 Hillsburg, estimasi penyisihan wajib berjumlah $1.334.789 dibanding saldo TB $1.240.000. Bagaimana perlakuan audit atas selisih ~$95.000?",
+        options: [
+          "Diabaikan sepenuhnya karena berada di bawah PM $265.000",
+          "Dicatat ke Schedule A-3 sebagai salah saji estimasi [EA] untuk diagregasi",
+          "Langsung menerbitkan opini Tidak Wajar (Adverse)"
+        ],
+        answer: 1,
+        explain:
+          "Sesuai SA 450, salah saji di atas batas trivial tetap wajib dikumpulkan pada Schedule A-3 untuk dievaluasi secara agregat."
+      },
+      {
+        q: "4. Pada Temuan C-8 Hillsburg, faktur INV-9480 ($60.000) kepada Zephyr Plastics dicatat 30 Des 2023, padahal barang dikirim 3 Jan 2024. Jurnal penyesuaiannya adalah:",
+        options: [
+          "Dr. Accounts Receivable $60.000 / Cr. Sales $60.000",
+          "Dr. Sales $60.000 / Cr. Accounts Receivable $60.000",
+          "Dr. Allowance for Doubtful Accounts $60.000 / Cr. Cash $60.000"
+        ],
+        answer: 1,
+        explain:
+          "Karena barang belum dikirim hingga Januari 2024, penjualan dan piutang tahun 2023 terlalu tinggi dan harus dibalikkan (Dr. Sales / Cr. A/R)."
+      },
+      {
+        q: "5. Pada kasus Makoto Auto Parts (16-29), dokumen pengiriman terakhir per 31 Agustus 2023 bernomor #2167. Berapa dampak neto salah saji cutoff Agustus?",
+        options: [
+          "Overstated $3.186,82",
+          "Understated $2.647,70",
+          "Nol ($0) karena saling menihilkan"
+        ],
+        answer: 0,
+        explain:
+          "Terlambat catat (+$2.647,70) dikurangi terlalu dini dicatat (-$5.834,52) menghasilkan salah saji lebih saji (overstated) neto sebesar $3.186,82."
+      },
+      {
+        q: "6. Manakah tujuan audit terkait saldo piutang yang PALING utama diuji melalui pengiriman surat konfirmasi eksternal?",
+        options: [
+          "Classification dan Presentation",
+          "Existence, Accuracy, dan Cutoff",
+          "Completeness beban penyusutan"
+        ],
+        answer: 1,
+        explain:
+          "Konfirmasi piutang secara langsung memverifikasi bahwa pelanggan benar-benar ada (Existence), jumlahnya tepat (Accuracy), dan pada periode yang benar (Cutoff)."
+      },
+      {
+        q: "7. Dalam kasus Reliable Service Co. (16-36), mengapa bukti pelunasan kas dari A/R Database internal ditolak sebagai prosedur alternatif non-respons?",
+        options: [
+          "Karena A/R Database dibuat oleh klien sehingga tidak membuktikan kas masuk ke bank",
+          "Karena auditor dilarang memeriksa transaksi bulan Januari",
+          "Karena nilai piutangnya di bawah $10.000"
+        ],
+        answer: 0,
+        explain:
+          "Prosedur alternatif wajib memakai bukti independen seperti rekening koran bank dan Bill of Lading, bukan sekadar buku pembantu internal klien."
+      },
+      {
+        q: "8. Pada Ikhtisar Salah Saji Schedule A-3 Hillsburg (Fig. 24-6), berapa dampak neto gabungan seluruh temuan terhadap Laba Sebelum Pajak?",
+        options: [
+          "Overstated $285.000",
+          "Understated ($75.000) — di bawah batas aman $221.000",
+          "Overstated $442.000"
+        ],
+        answer: 1,
+        explain:
+          "Agregasi seluruh temuan pada Fig. 24-6 menghasilkan dampak neto ($75.000) terhadap EBT, jauh di bawah Overall Materiality $442.000."
+      }
+    ];
+
+    /* ==========================================================================
+       5. STATE & CONTROLLER
+       ========================================================================== */
+    let appState = {
+      chapter: 1,
+      tilted: false,
+      darkPaper: false,
+      activeTowerLayer: 1,
+      b4Pcts: B4_BUCKETS.map((b) => b.defaultPct),
+      diagnosedCases: new Set(),
+      revealedFlaps: new Set(),
+      quizIndex: 0,
+      quizAnswers: {} // { qIdx: selectedOptionIdx }
+    };
+
+    /* Navigation & Page Flip Engine */
+    function goToChapter(targetChap, direction = null) {
+      if (targetChap < 1 || targetChap > 5 || targetChap === appState.chapter) return;
+
+      const dir = direction || (targetChap > appState.chapter ? "next" : "prev");
+      const flipLeaf = document.getElementById("flipLeaf");
+      flipLeaf.className = "flip-leaf";
+      void flipLeaf.offsetWidth; // trigger reflow
+      flipLeaf.classList.add(dir === "next" ? "flip-next" : "flip-prev");
+
+      appState.chapter = targetChap;
+
+      // Update spread sections
+      document.querySelectorAll(".spread-section").forEach((sec) => {
+        const c = Number(sec.dataset.chapter);
+        sec.classList.toggle("active-spread", c === appState.chapter);
+      });
+
+      // Update top chapter tabs
+      document.querySelectorAll(".chap-tab").forEach((tab) => {
+        tab.classList.toggle("active", Number(tab.dataset.chap) === appState.chapter);
+      });
+
+      // Update page counter & buttons
+      const leftPg = appState.chapter * 2 - 1;
+      const rightPg = appState.chapter * 2;
+      document.getElementById("pageIndicatorText").textContent =
+        `Bab ${appState.chapter} dari 5 • Hal. ${leftPg}–${rightPg}`;
+
+      document.getElementById("btnPrevSpread").disabled = appState.chapter === 1;
+      document.getElementById("btnNextSpread").disabled = appState.chapter === 5;
+    }
+
+    /* Render Chapter 1: 3D Pop-Up Tower */
+    function renderTower() {
+      const stage = document.getElementById("towerStage");
+      const detailBox = document.getElementById("towerDetailBox");
+      stage.innerHTML = "";
+
+      TOWER_LAYERS.forEach((layer) => {
+        const isAct = layer.id === appState.activeTowerLayer;
+        const div = document.createElement("div");
+        div.className = `tower-layer ${isAct ? "active-layer" : ""}`;
+        div.innerHTML = `
+          <span class="layer-tag">${layer.tag}</span>
+          <span class="layer-wp">${layer.wp}</span>
+        `;
+        div.addEventListener("click", () => {
+          appState.activeTowerLayer = layer.id;
+          renderTower();
+        });
+        stage.appendChild(div);
+      });
+
+      const activeObj = TOWER_LAYERS.find((l) => l.id === appState.activeTowerLayer) || TOWER_LAYERS[0];
+      detailBox.innerHTML = activeObj.detail;
+    }
+
+    /* Render Chapter 2: Skedul B-4 3D Pillars & Sliders */
+    function renderB4Simulator() {
+      const pillarsStage = document.getElementById("b4PillarsStage");
+      const slidersStage = document.getElementById("b4SlidersStage");
+      pillarsStage.innerHTML = "";
+      slidersStage.innerHTML = "";
+
+      let totalEst = 0;
+      const estValues = B4_BUCKETS.map((b, idx) => {
+        const est = Math.round((b.balance * appState.b4Pcts[idx]) / 100);
+        totalEst += est;
+        return est;
+      });
+
+      const maxBarVal = Math.max(...estValues, 450000);
+
+      B4_BUCKETS.forEach((bucket, idx) => {
+        const est = estValues[idx];
+        const heightPct = Math.max(10, Math.min(100, Math.round((est / maxBarVal) * 100)));
+
+        // Pillar Column
+        const col = document.createElement("div");
+        col.className = `pillar-col ${bucket.warn ? "warn-col" : ""}`;
+        col.innerHTML = `
+          <span class="pillar-val">$${(est / 1000).toFixed(1)}k</span>
+          <div class="pillar-bar" style="height: ${heightPct}%;"></div>
+          <span class="pillar-lbl">${bucket.label}</span>
+        `;
+        pillarsStage.appendChild(col);
+
+        // Slider Row
+        const row = document.createElement("div");
+        row.className = "slider-row";
+        row.innerHTML = `
+          <span>${bucket.label}</span>
+          <input type="range" min="0" max="60" step="1" value="${appState.b4Pcts[idx]}" aria-label="Persentase cadangan ${bucket.label}" />
+          <strong>${appState.b4Pcts[idx]}%</strong>
+        `;
+        const input = row.querySelector("input");
+        input.addEventListener("input", (e) => {
+          appState.b4Pcts[idx] = Number(e.target.value);
+          renderB4Simulator();
+        });
+        slidersStage.appendChild(row);
+      });
+
+      const variance = totalEst - B4_RECORDED_ALLOWANCE;
+      const pctOfGross = ((totalEst / B4_GROSS_AR) * 100).toFixed(2);
+      const absVar = Math.abs(variance);
+
+      document.getElementById("b4TotalEst").textContent = "$" + totalEst.toLocaleString("id-ID");
+      document.getElementById("b4PctGross").textContent = `${pctOfGross}% dari $20.196.800`;
+      document.getElementById("b4Variance").textContent =
+        (variance >= 0 ? "$" : "-$") + absVar.toLocaleString("id-ID");
+
+      if (variance > 265000) {
+        document.getElementById("b4StatusSub").textContent = "MATERIAL (> PM $265k) • Wajib AJE";
+      } else if (variance > 0) {
+        document.getElementById("b4StatusSub").textContent = "Understated (< PM $265k) → A-3";
+      } else {
+        document.getElementById("b4StatusSub").textContent = "Cadangan Cukup / Overstated";
+      }
+
+      document.getElementById("b4EbtImpact").textContent =
+        (variance >= 0 ? "-$" : "+$") + absVar.toLocaleString("id-ID");
+    }
+
+    /* Render Chapter 4: Confirmation Diagnostic Drawer */
+    function updateConfirmationDrawer() {
+      const caseKey = document.getElementById("confCaseSelect").value;
+      const caseData = CONF_CASES[caseKey];
+      document.getElementById("confDossierDetail").innerHTML = caseData.dossier;
+
+      const diagSelect = document.getElementById("confDiagSelect");
+      const fbBox = document.getElementById("confFeedbackBox");
+      diagSelect.value = "";
+      fbBox.className = "diag-feedback";
+      fbBox.textContent = "";
+    }
+
+    /* Render Chapter 5: Quiz Arena */
+    function renderQuiz() {
+      const qObj = QUIZ_QUESTIONS[appState.quizIndex];
+      const userAns = appState.quizAnswers[appState.quizIndex];
+      const hasAnswered = typeof userAns === "number";
+
+      document.getElementById("quizProgressLabel").textContent =
+        `Pertanyaan ${appState.quizIndex + 1} dari ${QUIZ_QUESTIONS.length}`;
+      document.getElementById("quizQuestionText").textContent = qObj.q;
+
+      const optBox = document.getElementById("quizOptionsBox");
+      optBox.innerHTML = "";
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-opt-btn";
+        btn.textContent = optText;
+
+        if (hasAnswered) {
+          btn.disabled = true;
+          if (idx === qObj.answer) btn.classList.add("correct");
+          else if (idx === userAns) btn.classList.add("wrong");
+        } else {
+          btn.addEventListener("click", () => {
+            appState.quizAnswers[appState.quizIndex] = idx;
+            renderQuiz();
+          });
+        }
+        optBox.appendChild(btn);
+      });
+
+      const expBox = document.getElementById("quizExplainBox");
+      if (hasAnswered) {
+        expBox.style.display = "block";
+        expBox.innerHTML = `<strong>Pembahasan Auditor Senior:</strong> ${qObj.explain}`;
+      } else {
+        expBox.style.display = "none";
+      }
+
+      // Compute score
+      let score = 0;
+      const answeredCount = Object.keys(appState.quizAnswers).length;
+      for (const [qIdx, ansIdx] of Object.entries(appState.quizAnswers)) {
+        if (QUIZ_QUESTIONS[Number(qIdx)].answer === ansIdx) score++;
+      }
+
+      document.getElementById("quizScoreBadge").textContent = `Skor: ${score} / 8`;
+      document.getElementById("kpiQuizAnswered").textContent = `${answeredCount} / 8`;
+
+      const stars = score >= 7 ? "★★★" : score >= 4 ? "★★☆" : score >= 1 ? "★☆☆" : "☆☆☆";
+      document.getElementById("quizStarsBadge").textContent = stars;
+
+      document.getElementById("btnQuizPrev").disabled = appState.quizIndex === 0;
+      document.getElementById("btnQuizNext").disabled = appState.quizIndex === QUIZ_QUESTIONS.length - 1;
+    }
+
+    /* ==========================================================================
+       6. EVENT BINDINGS
+       ========================================================================== */
+    document.querySelectorAll(".chap-tab").forEach((tab) => {
+      tab.addEventListener("click", () => goToChapter(Number(tab.dataset.chap)));
+    });
+
+    document.getElementById("btnPrevSpread").addEventListener("click", () => {
+      goToChapter(appState.chapter - 1, "prev");
+    });
+
+    document.getElementById("btnNextSpread").addEventListener("click", () => {
+      goToChapter(appState.chapter + 1, "next");
+    });
+
+    // Keyboard Left / Right Page Flip
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+      if (e.key === "ArrowRight") goToChapter(appState.chapter + 1, "next");
+      if (e.key === "ArrowLeft") goToChapter(appState.chapter - 1, "prev");
+    });
+
+    // Touch Swipe Support
+    let touchStartX = 0;
+    const spreadEl = document.getElementById("bookSpread");
+    spreadEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    spreadEl.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 55) {
+        if (diff < 0) goToChapter(appState.chapter + 1, "next");
+        else goToChapter(appState.chapter - 1, "prev");
+      }
+    }, { passive: true });
+
+    // Toolbar Controls
+    document.getElementById("btnTiltBook").addEventListener("click", (e) => {
+      appState.tilted = !appState.tilted;
+      document.getElementById("bookCoverFrame").classList.toggle("tilt-view", appState.tilted);
+      e.currentTarget.querySelector("span").textContent = appState.tilted ? "Sudut 3D: Miring" : "Sudut 3D: Datar";
+    });
+
+    document.getElementById("btnPaperTheme").addEventListener("click", (e) => {
+      appState.darkPaper = !appState.darkPaper;
+      document.body.classList.toggle("dark-paper", appState.darkPaper);
+      e.currentTarget.querySelector("span").textContent = appState.darkPaper ? "Kertas: Malam" : "Kertas: Gading";
+    });
+
+    document.getElementById("btnRevealAllFlaps").addEventListener("click", () => {
+      document.querySelectorAll(".flap-widget").forEach((w) => {
+        w.classList.add("revealed");
+        w.querySelector(".flap-toggle-btn").textContent = "Tutup Lipatan";
+        appState.revealedFlaps.add(w.dataset.flapId);
+      });
+      document.getElementById("kpiFlapCount").textContent = `${appState.revealedFlaps.size} / 5`;
+    });
+
+    // Individual Predict-then-Reveal Flaps
+    document.querySelectorAll(".flap-widget").forEach((widget) => {
+      const btn = widget.querySelector(".flap-toggle-btn");
+      const cover = widget.querySelector(".flap-cover");
+      const toggleFlap = () => {
+        const isRev = widget.classList.toggle("revealed");
+        btn.textContent = isRev ? "Tutup Lipatan" : "Buka Lipatan";
+        if (isRev) appState.revealedFlaps.add(widget.dataset.flapId);
+        else appState.revealedFlaps.delete(widget.dataset.flapId);
+        document.getElementById("kpiFlapCount").textContent = `${appState.revealedFlaps.size} / 5`;
+      };
+      btn.addEventListener("click", toggleFlap);
+      cover.addEventListener("click", toggleFlap);
+    });
+
+    // Chapter 2 Reset Button
+    document.getElementById("btnResetB4").addEventListener("click", () => {
+      appState.b4Pcts = B4_BUCKETS.map((b) => b.defaultPct);
+      renderB4Simulator();
+    });
+
+    // Chapter 3 Cutoff Subtabs
+    document.querySelectorAll("[data-cutoff-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-cutoff-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.cutoffTab;
+        const isHills = mode === "hillsburg";
+        document.getElementById("cutoffPanelHillsburg").style.display = isHills ? "block" : "none";
+        document.getElementById("cutoffPanelMakoto").style.display = isHills ? "none" : "block";
+
+        document.getElementById("cutoffKpiNet").textContent = isHills ? "-$60.000" : "-$3.186,82";
+        document.getElementById("cutoffKpiDesc").textContent = isHills
+          ? "Overstated Penjualan & A/R"
+          : "Overstated Neto (Bruto $8.482,22)";
+        document.getElementById("cutoffKpiRef").textContent = isHills ? "C-8" : "Soal 16-29";
+        document.getElementById("cutoffKpiSub").textContent = isHills
+          ? "Masuk Schedule A-3"
+          : "Batas Dokumen Kirim #2167";
+      });
+    });
+
+    // Chapter 4 Confirmation Drawer Events
+    document.getElementById("confCaseSelect").addEventListener("change", updateConfirmationDrawer);
+    document.getElementById("confDiagSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      const fbBox = document.getElementById("confFeedbackBox");
+      if (!val) {
+        fbBox.className = "diag-feedback";
+        return;
+      }
+      const caseKey = document.getElementById("confCaseSelect").value;
+      const caseData = CONF_CASES[caseKey];
+      if (val === caseData.expected) {
+        fbBox.className = "diag-feedback show-ok";
+        fbBox.textContent = caseData.okMsg;
+        appState.diagnosedCases.add(caseKey);
+        document.getElementById("diagCounterTag").textContent =
+          `Terdiagnosa: ${appState.diagnosedCases.size} / 6 Berkas`;
+      } else {
+        fbBox.className = "diag-feedback show-err";
+        fbBox.textContent = caseData.errMsg;
+      }
+    });
+
+    // Chapter 5 Quiz Navigation
+    document.getElementById("btnQuizPrev").addEventListener("click", () => {
+      if (appState.quizIndex > 0) {
+        appState.quizIndex--;
+        renderQuiz();
+      }
+    });
+    document.getElementById("btnQuizNext").addEventListener("click", () => {
+      if (appState.quizIndex < QUIZ_QUESTIONS.length - 1) {
+        appState.quizIndex++;
+        renderQuiz();
+      }
+    });
+    document.getElementById("btnQuizReset").addEventListener("click", () => {
+      appState.quizIndex = 0;
+      appState.quizAnswers = {};
+      renderQuiz();
+    });
+
+    // Initialize All Modules on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      renderTower();
+      renderB4Simulator();
+      updateConfirmationDrawer();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
